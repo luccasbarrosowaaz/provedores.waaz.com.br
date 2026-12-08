@@ -58,7 +58,7 @@ export function HeroPreview() {
         <span className="lp-mono mr-2 text-[9px] uppercase tracking-[0.14em] text-[#758a9e]">Navegue pelos exemplos</span>
         {ids.map((id, k) => (
           <button key={id} aria-label={`Ver exemplo ${SEEDS[id].brand.name}`} aria-pressed={k === i} onClick={() => setI(k)}
-            className={`lp-mono rounded-md border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors ${k === i ? 'border-[#0da2e7] bg-[#0da2e7] text-[#071421]' : 'border-[#33475b] text-[#9aabbc] hover:border-[#0da2e7] hover:text-[#45c1f2]'}`}>
+            className={`lp-mono rounded-md border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors ${k === i ? 'border-[#0876a9] bg-[#0876a9] text-white' : 'border-[#33475b] text-[#9aabbc] hover:border-[#0da2e7] hover:text-[#45c1f2]'}`}>
             {SEEDS[id].brand.name}
           </button>
         ))}

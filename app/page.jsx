@@ -23,8 +23,8 @@ const Eyebrow = ({ children, light = false }) => (
   </p>
 );
 const Button = ({ href, children, secondary = false, dark = false, className = '', ...props }) => (
-  <a href={href} className={`lp-button group inline-flex min-h-12 items-center justify-center gap-3 rounded-[10px] px-5 py-3 text-sm font-bold ${secondary ? 'border border-[#b8c5cf] bg-transparent text-[#152233] hover:border-[#0da2e7] hover:text-[#087fb6]' : dark ? 'bg-[#111b29] text-white hover:bg-[#203147]' : 'bg-[#0da2e7] text-[#071421] hover:bg-[#43b9ec]'} ${className}`} {...props}>
-    {children}<ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+  <a href={href} className={`lp-button group inline-flex min-h-12 items-center justify-center gap-3 rounded-[10px] px-5 py-3 text-sm font-bold ${secondary ? 'border border-[#b8c5cf] bg-transparent text-[#152233] hover:border-[#0da2e7] hover:text-[#087fb6]' : dark ? 'bg-[#111b29] text-white hover:bg-[#203147]' : 'bg-[#0876a9] text-white hover:bg-[#075e88]'} ${className}`} {...props}>
+    <span className="whitespace-nowrap">{children}</span><ArrowRight size={17} className="shrink-0 transition-transform group-hover:translate-x-1" />
   </a>
 );
 
@@ -60,7 +60,7 @@ export default function Home() {
     <div className="lp-root overflow-x-hidden bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-      <div className="bg-[#0da2e7] px-5 py-2 text-[#071421]">
+      <div className="bg-[#0876a9] px-5 py-2 text-white">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-[0.12em]">
           <span>Tecnologia WAAZ para provedores de internet</span>
           <span className="hidden sm:inline">Na Av. Paulista, desde 2005</span>
@@ -80,7 +80,7 @@ export default function Home() {
           </nav>
           <div className="flex items-center gap-2">
             <a href="/entrar" className="hidden px-4 py-2 text-sm font-bold text-[#334255] hover:text-[#087fb6] sm:block">Entrar</a>
-            <Button href="/cadastro" className="min-h-10 px-3 py-2 sm:px-4">Criar <span className="hidden sm:inline">meu </span>site</Button>
+            <Button href="/cadastro" className="min-h-10 px-3 py-2 sm:px-4">Criar meu site</Button>
           </div>
         </div>
       </header>
@@ -225,12 +225,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="preco" className="scroll-mt-20 bg-[#0da2e7] px-5 py-20 text-[#071421] md:py-28">
+      <section id="preco" className="scroll-mt-20 bg-[#0876a9] px-5 py-20 text-white md:py-28">
         <div className="mx-auto grid max-w-[1280px] items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="lp-mono mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em]"><span className="h-2 w-2 bg-[#071421]" />Preço único</p>
-            <H2 className="!text-[#071421]">Um plano.<br />Tudo dentro.</H2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-[#12445d]">Sem taxa de setup, sem cobrança por visita, sem módulo escondido. Você personaliza de graça e só assina quando decidir publicar.</p>
+            <p className="lp-mono mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em]"><span className="h-2 w-2 bg-white" />Preço único</p>
+            <H2 light>Um plano.<br />Tudo dentro.</H2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-white">Sem taxa de setup, sem cobrança por visita, sem módulo escondido. Você personaliza de graça e só assina quando decidir publicar.</p>
             <div className="mt-7 flex items-center gap-3 text-sm font-semibold"><ShieldCheck size={19} /> Pagamento seguro pelo Mercado Pago.<br className="sm:hidden" /> Cancele quando quiser.</div>
           </div>
           <div className="border border-[#071421] bg-white p-6 shadow-[10px_10px_0_#071421] sm:p-9 lg:col-span-7">
