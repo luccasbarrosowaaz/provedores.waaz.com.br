@@ -1,6 +1,7 @@
 import {
-  ArrowRight, Check, MousePointerClick, KanbanSquare, Wallet, Search, MonitorSmartphone, Globe, MessageCircle, MapPinned,
-  Palette, ListChecks, Rocket, UserPlus, X, ShieldCheck, Zap, LayoutTemplate, Files, TrendingUp, ChevronDown, Sparkles,
+  ArrowRight, ArrowUpRight, Check, MousePointerClick, KanbanSquare, Wallet, Search,
+  MonitorSmartphone, Globe, MessageCircle, MapPinned, Palette, ListChecks, Rocket,
+  UserPlus, X, ShieldCheck, Zap, LayoutTemplate, Files, TrendingUp, ChevronDown,
 } from 'lucide-react';
 import { HeroPreview, LayoutGallery, CoverageDemo } from '@/components/lp/Interactive';
 import { WAAZ, waLink } from '@/lib/data';
@@ -12,12 +13,24 @@ export const metadata = {
 };
 
 const WA = waLink(WAAZ.whatsapp, 'Olá! Quero saber mais sobre o WAAZ Provedores.');
-const H2 = ({ children, light }) => <h2 className={`text-[1.65rem] font-bold leading-tight tracking-tight md:text-[2.1rem] ${light ? 'text-white' : ''}`}>{children}</h2>;
-const Eyebrow = ({ children, light }) => <p className={`mb-3 text-sm font-semibold uppercase tracking-[.14em] ${light ? 'text-cyan-300' : 'text-indigo-600'}`}>{children}</p>;
+
+const H2 = ({ children, light = false, className = '' }) => (
+  <h2 className={`lp-heading text-[2.25rem] font-semibold leading-[1.02] tracking-[-0.045em] md:text-[3.5rem] ${light ? 'text-white' : 'text-[#111b29]'} ${className}`}>{children}</h2>
+);
+const Eyebrow = ({ children, light = false }) => (
+  <p className={`lp-mono mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${light ? 'text-[#58c7f3]' : 'text-[#087fb6]'}`}>
+    <span className="h-2 w-2 bg-[#0da2e7]" aria-hidden="true" />{children}
+  </p>
+);
+const Button = ({ href, children, secondary = false, dark = false, className = '', ...props }) => (
+  <a href={href} className={`lp-button group inline-flex min-h-12 items-center justify-center gap-3 rounded-[10px] px-5 py-3 text-sm font-bold ${secondary ? 'border border-[#b8c5cf] bg-transparent text-[#152233] hover:border-[#0da2e7] hover:text-[#087fb6]' : dark ? 'bg-[#111b29] text-white hover:bg-[#203147]' : 'bg-[#0da2e7] text-[#071421] hover:bg-[#43b9ec]'} ${className}`} {...props}>
+    {children}<ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+  </a>
+);
 
 const FEATURES = [
-  { icon: MousePointerClick, t: 'Editor visual de verdade', d: 'Clique no logo para trocar, clique no texto para editar. Tudo salva sozinho, sem botão de salvar.', big: true },
-  { icon: MapPinned, t: 'Cobertura real por CEP', d: 'Cidade, bairro ou faixa de CEP. O visitante descobre na hora se é atendido e quais planos pode contratar.', big: true },
+  { icon: MousePointerClick, t: 'Editor visual de verdade', d: 'Clique no logo para trocar, clique no texto para editar. Tudo salva sozinho, sem botão de salvar.' },
+  { icon: MapPinned, t: 'Cobertura real por CEP', d: 'Cidade, bairro ou faixa de CEP. O visitante descobre na hora se é atendido e quais planos pode contratar.' },
   { icon: KanbanSquare, t: 'CRM comercial', d: 'Cada consulta e pedido vira um card no funil: novo, em contato, instalação agendada, cliente.' },
   { icon: Wallet, t: 'ERP do provedor', d: 'Assinantes, mensalidades, receitas, despesas e MRR calculado automaticamente.' },
   { icon: TrendingUp, t: 'Mapa de expansão', d: 'Quem consultou e não tem cobertura vira lista de espera agrupada por bairro. Você sabe onde puxar fibra.' },
@@ -42,208 +55,231 @@ export default function Home() {
     offers: { '@type': 'Offer', price: '129.90', priceCurrency: 'BRL' },
     publisher: { '@type': 'Organization', name: 'WAAZ Tecnologia', url: 'https://waaz.com.br' },
   };
+
   return (
-    <div className="overflow-x-hidden">
+    <div className="lp-root overflow-x-hidden bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-      {/* Navegação */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3.5">
-          <a href="/" className="flex items-center gap-2.5 font-bold"><img src="/icon.svg" alt="" className="h-8 w-8" /><span>WAAZ <span className="font-medium text-slate-500">Provedores</span></span></a>
-          <nav className="hidden items-center gap-7 text-[15px] font-medium text-slate-600 lg:flex">
-            <a href="#recursos" className="hover:text-slate-900">Recursos</a><a href="#modelos" className="hover:text-slate-900">Modelos</a>
-            <a href="#cobertura" className="hover:text-slate-900">Cobertura</a><a href="#preco" className="hover:text-slate-900">Preço</a><a href="#duvidas" className="hover:text-slate-900">Dúvidas</a>
+      <div className="bg-[#0da2e7] px-5 py-2 text-[#071421]">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 text-[11px] font-bold uppercase tracking-[0.12em]">
+          <span>Tecnologia WAAZ para provedores de internet</span>
+          <span className="hidden sm:inline">Na Av. Paulista, desde 2005</span>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-40 border-b border-[#dce4e9] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-5 py-4 md:gap-6">
+          <a href="/" className="flex items-center gap-2.5" aria-label="WAAZ Provedores — início">
+            <img src="/icon.svg" alt="" className="h-8 w-8 sm:h-9 sm:w-9" />
+            <span className="lp-heading whitespace-nowrap text-base font-bold tracking-[-0.03em] sm:text-lg">WAAZ <span className="font-medium text-[#637284]">Provedores</span></span>
+          </a>
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#536273] lg:flex" aria-label="Navegação principal">
+            {[['Recursos', '#recursos'], ['Modelos', '#modelos'], ['Cobertura', '#cobertura'], ['Preço', '#preco'], ['Dúvidas', '#duvidas']].map(([label, href]) => (
+              <a key={href} href={href} className="lp-nav-link">{label}</a>
+            ))}
           </nav>
           <div className="flex items-center gap-2">
-            <a href="/entrar" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 sm:block">Entrar</a>
-            <a href="/cadastro" className="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Criar meu site</a>
+            <a href="/entrar" className="hidden px-4 py-2 text-sm font-bold text-[#334255] hover:text-[#087fb6] sm:block">Entrar</a>
+            <Button href="/cadastro" className="min-h-10 px-3 py-2 sm:px-4">Criar <span className="hidden sm:inline">meu </span>site</Button>
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative px-5 pb-20 pt-14 md:pt-20">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(60%_60%_at_20%_0%,rgba(79,70,229,.14),transparent),radial-gradient(40%_50%_at_90%_20%,rgba(6,182,212,.14),transparent)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1fr_1.15fr]">
-          <div className="wz-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-[13px] font-semibold text-indigo-700"><Sparkles size={14} /> Para provedores de internet</span>
-            <h1 className="mt-5 text-[2rem] font-extrabold leading-[1.12] tracking-tight md:text-[2.5rem]">Site, CRM e ERP do seu provedor, prontos para vender.</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Escolha um dos 5 modelos, personalize clicando direto na página e publique com seu domínio. O visitante consulta a cobertura pelo CEP e o pedido cai no seu CRM.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/cadastro" className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-700">Criar meu site grátis <ArrowRight size={18} /></a>
-              <a href="#modelos" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3.5 font-semibold hover:bg-slate-50">Ver os 5 modelos</a>
+      <section className="relative overflow-hidden bg-[#0b1421] px-5 pt-16 text-white md:pt-24">
+        <div className="lp-outline-word pointer-events-none absolute -right-5 top-4 hidden select-none lg:block" aria-hidden="true">WAAZ</div>
+        <div className="relative mx-auto max-w-[1280px]">
+          <div className="grid items-end gap-10 lg:grid-cols-12">
+            <div className="wz-rise lg:col-span-8">
+              <Eyebrow light>Site + CRM + ERP</Eyebrow>
+              <h1 className="lp-heading max-w-[850px] text-[3.1rem] font-semibold leading-[0.96] tracking-[-0.055em] sm:text-[4.4rem] lg:text-[5.6rem]">
+                Seu provedor inteiro.<br /><span className="text-[#45c1f2]">Em uma plataforma.</span>
+              </h1>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-              {['Personalize grátis, pague só para publicar', 'Sem fidelidade', 'Suporte no WhatsApp'].map((t) => <span key={t} className="flex items-center gap-1.5"><Check size={16} className="text-emerald-500" />{t}</span>)}
+            <div className="wz-rise [animation-delay:.12s] lg:col-span-4 lg:pb-2">
+              <p className="max-w-md text-lg leading-relaxed text-[#b9c5d1]">Escolha um dos 5 modelos, personalize clicando direto na página e publique com seu domínio. O visitante consulta a cobertura pelo CEP e o pedido cai no seu CRM.</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button href="/cadastro">Criar meu site grátis</Button>
+                <a href="#modelos" className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-[#405064] px-5 py-3 text-sm font-bold text-white hover:border-[#45c1f2] hover:text-[#45c1f2]">Ver os modelos <ArrowUpRight size={17} /></a>
+              </div>
             </div>
           </div>
-          <div className="wz-rise [animation-delay:.15s]"><HeroPreview /></div>
+
+          <div className="mt-16 grid gap-5 border-t border-[#283748] pt-5 md:grid-cols-[180px_1fr] md:gap-8">
+            <div className="flex flex-row flex-wrap gap-x-5 gap-y-2 md:flex-col md:gap-3 md:pt-3">
+              {['Site profissional', 'Cobertura por CEP', 'Funil comercial', 'Gestão financeira'].map((item, i) => (
+                <div key={item} className="lp-mono flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#8fa0b2]"><span className="text-[#45c1f2]">0{i + 1}</span>{item}</div>
+              ))}
+            </div>
+            <div className="wz-rise pb-14 [animation-delay:.2s] md:pb-20"><HeroPreview /></div>
+          </div>
         </div>
       </section>
 
-      {/* Faixa */}
-      <section className="border-y border-slate-200 bg-slate-50 px-5 py-6">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 text-center md:grid-cols-4">
-          {[['5', 'modelos de layout'], ['100%', 'responsivo'], ['R$ 129,90', 'por mês, tudo incluso'], ['0', 'taxa de instalação']].map(([n, l]) => (
-            <div key={l}><p className="text-2xl font-extrabold tracking-tight text-slate-900">{n}</p><p className="text-sm text-slate-500">{l}</p></div>
+      <section className="border-b border-[#dce4e9] bg-white px-5" aria-label="Resumo da plataforma">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-2 md:grid-cols-4">
+          {[['05', 'modelos de layout'], ['100%', 'responsivo'], ['R$ 129,90', 'por mês, tudo incluso'], ['R$ 0', 'taxa de instalação']].map(([n, l], i) => (
+            <div key={l} className={`py-7 md:py-9 ${i > 0 ? 'md:border-l md:border-[#dce4e9] md:pl-8' : ''} ${i % 2 ? 'border-l border-[#dce4e9] pl-5 md:pl-8' : ''}`}>
+              <p className="lp-heading text-3xl font-semibold tracking-[-0.04em] text-[#111b29] md:text-4xl">{n}</p>
+              <p className="mt-1 text-sm text-[#637284]">{l}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* Antes x depois */}
-      <section className="px-5 py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center"><Eyebrow>O problema</Eyebrow><H2>Site de provedor não pode ser um folheto com formulário</H2>
-            <p className="mt-4 text-lg text-slate-600">O cliente quer saber em segundos se a fibra chega na casa dele e quanto custa. Cada clique a mais é um cliente que vai para o concorrente.</p></div>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-slate-200 bg-white p-8">
-              <p className="flex items-center gap-2 font-semibold text-slate-500"><X size={18} className="text-rose-500" /> O jeito antigo</p>
-              <ul className="mt-5 space-y-3 text-slate-600">{['Formulário de "consulte a viabilidade" que manda e-mail', 'Cliente espera horas por uma resposta', 'Planos em imagem, sem SEO', 'Pedidos perdidos no e-mail e no WhatsApp', 'Para mudar um preço, precisa chamar o programador'].map((t) => <li key={t} className="flex gap-2.5"><X size={18} className="mt-0.5 shrink-0 text-rose-400" />{t}</li>)}</ul>
+      <section className="bg-[#f3f6f8] px-5 py-20 md:py-28">
+        <div className="mx-auto grid max-w-[1280px] gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Eyebrow>O problema</Eyebrow>
+            <H2>Cliente quer resposta.<br />Não um formulário.</H2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-[#59697a]">Ele quer saber em segundos se a fibra chega na casa dele e quanto custa. Cada clique a mais é um cliente que vai para o concorrente.</p>
+          </div>
+          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-7">
+            <div className="border-t-2 border-[#a9b5bf] pt-5">
+              <p className="lp-mono flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#73808c]"><X size={16} /> O jeito antigo</p>
+              <ul className="mt-7 space-y-5 text-[#667585]">
+                {['Formulário de "consulte a viabilidade" que manda e-mail', 'Cliente espera horas por uma resposta', 'Planos em imagem, sem SEO', 'Pedidos perdidos no e-mail e no WhatsApp', 'Para mudar um preço, precisa chamar o programador'].map((t) => <li key={t} className="flex gap-3 leading-relaxed"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#a9b5bf]" />{t}</li>)}
+              </ul>
             </div>
-            <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-cyan-50 p-8">
-              <p className="flex items-center gap-2 font-semibold text-indigo-700"><Zap size={18} /> Com o WAAZ Provedores</p>
-              <ul className="mt-5 space-y-3 text-slate-700">{['Consulta instantânea por CEP, cidade ou bairro', 'Mostra só os planos que existem naquele endereço', 'Planos em texto, indexáveis no Google', 'Todo pedido vira um card no CRM com plano e endereço', 'Você mesmo edita tudo, clicando na página'].map((t) => <li key={t} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-emerald-500" />{t}</li>)}</ul>
+            <div className="border-t-2 border-[#0da2e7] pt-5">
+              <p className="lp-mono flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#087fb6]"><Zap size={16} /> Com o WAAZ</p>
+              <ul className="mt-7 space-y-5 text-[#26384a]">
+                {['Consulta instantânea por CEP, cidade ou bairro', 'Mostra só os planos que existem naquele endereço', 'Planos em texto, indexáveis no Google', 'Todo pedido vira um card no CRM com plano e endereço', 'Você mesmo edita tudo, clicando na página'].map((t) => <li key={t} className="flex gap-3 leading-relaxed"><Check size={17} className="mt-1 shrink-0 text-[#087fb6]" />{t}</li>)}
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Cobertura ao vivo */}
-      <section id="cobertura" className="scroll-mt-16 bg-[#0b1020] px-5 py-24 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
-          <div>
-            <Eyebrow light>Consulta de cobertura</Eyebrow><H2 light>Viabilidade em 2 segundos, não em 2 dias</H2>
-            <p className="mt-4 text-lg leading-relaxed text-white/70">Você cadastra onde atende: a cidade inteira, uma lista de bairros ou faixas de CEP. Cada plano pode valer para todas as cidades ou só para algumas. O site faz o resto.</p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              {[['Por CEP', 'endereço completo na hora'], ['Por cidade', 'lista do que você atende'], ['Por bairro', 'precisão de rua em rua']].map(([t, d]) => (
-                <div key={t} className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="font-semibold">{t}</p><p className="mt-1 text-sm text-white/60">{d}</p></div>
+      <section id="cobertura" className="scroll-mt-20 bg-[#0b1421] px-5 py-20 text-white md:py-28">
+        <div className="mx-auto max-w-[1280px]">
+          <div className="grid items-end gap-8 border-b border-[#2a3a4c] pb-10 lg:grid-cols-12">
+            <div className="lg:col-span-7"><Eyebrow light>Consulta de cobertura</Eyebrow><H2 light>Viabilidade em 2 segundos.<br /><span className="text-[#45c1f2]">Não em 2 dias.</span></H2></div>
+            <p className="max-w-lg text-lg leading-relaxed text-[#a9b8c7] lg:col-span-5">Você cadastra onde atende: a cidade inteira, uma lista de bairros ou faixas de CEP. Cada plano pode valer para todas as cidades ou só para algumas. O site faz o resto.</p>
+          </div>
+          <div className="mt-10 grid items-start gap-10 lg:grid-cols-12">
+            <div className="grid gap-px bg-[#2a3a4c] sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
+              {[['01', 'Por CEP', 'Endereço completo na hora.'], ['02', 'Por cidade', 'A lista exata do que você atende.'], ['03', 'Por bairro', 'Precisão para crescer rua a rua.']].map(([n, t, d]) => (
+                <div key={t} className="flex gap-5 bg-[#0b1421] py-5 sm:px-4 lg:px-0">
+                  <span className="lp-mono text-xs text-[#45c1f2]">{n}</span><div><p className="lp-heading text-xl font-semibold">{t}</p><p className="mt-1 text-sm text-[#93a4b5]">{d}</p></div>
+                </div>
               ))}
             </div>
+            <div className="lg:col-span-7"><CoverageDemo /></div>
           </div>
-          <CoverageDemo />
         </div>
       </section>
 
-      {/* Modelos */}
-      <section id="modelos" className="scroll-mt-16 bg-slate-50 px-5 py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 max-w-3xl"><Eyebrow>5 modelos</Eyebrow><H2>Cinco estruturas de verdade, não cinco paletas de cor</H2>
-            <p className="mt-4 text-lg text-slate-600">Cada modelo muda o cabeçalho, o destaque, a navegação e a forma de vender. Todos são sites reais: clique e navegue.</p></div>
-          <div className="mb-10 grid gap-4 md:grid-cols-2">
-            <div className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-50 text-cyan-700"><LayoutTemplate size={20} /></span>
-              <div><p className="font-semibold">One page (Aurora, Pulso, Prisma)</p><p className="mt-1 text-sm leading-relaxed text-slate-600">Tudo em uma página só, com o menu rolando até cada seção. Mais rápido para o cliente decidir, ótimo para anúncios e para provedores com poucos planos.</p></div>
+      <section id="modelos" className="scroll-mt-20 bg-white px-5 py-20 md:py-28">
+        <div className="mx-auto max-w-[1280px]">
+          <div className="grid items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7"><Eyebrow>5 modelos</Eyebrow><H2>Cinco estruturas.<br />Não cinco paletas.</H2></div>
+            <p className="max-w-lg text-lg leading-relaxed text-[#59697a] lg:col-span-5">Cada modelo muda o cabeçalho, o destaque, a navegação e a forma de vender. Todos são sites reais: clique e navegue.</p>
+          </div>
+          <div className="my-12 grid gap-px border-y border-[#dce4e9] bg-[#dce4e9] md:grid-cols-2">
+            <div className="flex gap-5 bg-white py-6 md:pr-8">
+              <LayoutTemplate size={24} className="shrink-0 text-[#087fb6]" />
+              <div><p className="lp-heading text-xl font-semibold">One page <span className="ml-1 text-sm font-normal text-[#758494]">Aurora, Pulso, Prisma</span></p><p className="mt-2 leading-relaxed text-[#637284]">Tudo em uma página só, com o menu rolando até cada seção. Mais rápido para o cliente decidir, ótimo para anúncios e para provedores com poucos planos.</p></div>
             </div>
-            <div className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-700"><Files size={20} /></span>
-              <div><p className="font-semibold">Multipage (Atlas, Nexo)</p><p className="mt-1 text-sm leading-relaxed text-slate-600">Planos, Cobertura, Empresa e Contato em páginas próprias, cada uma com título e endereço. Mais páginas indexadas no Google e melhor para quem tem muitos planos ou cidades.</p></div>
+            <div className="flex gap-5 bg-white py-6 md:pl-8">
+              <Files size={24} className="shrink-0 text-[#087fb6]" />
+              <div><p className="lp-heading text-xl font-semibold">Multipage <span className="ml-1 text-sm font-normal text-[#758494]">Atlas, Nexo</span></p><p className="mt-2 leading-relaxed text-[#637284]">Planos, Cobertura, Empresa e Contato em páginas próprias. Mais páginas indexadas no Google e melhor para quem tem muitos planos ou cidades.</p></div>
             </div>
           </div>
           <LayoutGallery />
         </div>
       </section>
 
-      {/* Recursos */}
-      <section id="recursos" className="scroll-mt-16 px-5 py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-2xl text-center"><Eyebrow>Tudo incluso</Eyebrow><H2>Não é só um site. É o comercial do seu provedor.</H2></div>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Ic, t, d, big }) => (
-              <div key={t} className={`rounded-3xl border border-slate-200 p-7 ${big ? 'bg-gradient-to-br from-slate-900 to-indigo-950 text-white lg:col-span-1' : 'bg-white'}`}>
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${big ? 'bg-white/10 text-cyan-300' : 'bg-indigo-50 text-indigo-600'}`}><Ic size={22} /></span>
-                <p className="mt-5 text-lg font-semibold">{t}</p>
-                <p className={`mt-2 leading-relaxed ${big ? 'text-white/70' : 'text-slate-600'}`}>{d}</p>
-              </div>
-            ))}
+      <section id="recursos" className="scroll-mt-20 bg-[#f3f6f8] px-5 py-20 md:py-28">
+        <div className="mx-auto max-w-[1280px]">
+          <div className="grid items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7"><Eyebrow>Tudo incluso</Eyebrow><H2>Não é só um site.<br />É o seu comercial.</H2></div>
+            <p className="max-w-md text-lg leading-relaxed text-[#59697a] lg:col-span-5">Da primeira busca no Google à mensalidade do assinante: uma operação conectada, sem planilhas paralelas.</p>
           </div>
-          <div className="mt-16 grid gap-8 md:grid-cols-3">
-            {[[KanbanSquare, 'Por que um CRM?', 'Provedor perde venda por esquecer de retornar. Com o funil, cada interessado tem status, plano escolhido, endereço e um botão para chamar no WhatsApp.'],
-              [Wallet, 'Por que um ERP?', 'Saber quanto entra por mês (MRR), quanto sai e o ticket médio é o que separa crescer de apagar incêndio. Simples, sem planilha.'],
-              [Search, 'Por que SEO?', 'Quem pesquisa "internet fibra em Santana" está pronto para contratar. Páginas rápidas, com dados estruturados e textos editáveis, aparecem para essa busca.']].map(([Ic, t, d]) => (
-              <div key={t}><Ic className="text-indigo-600" /><p className="mt-3 font-semibold">{t}</p><p className="mt-2 leading-relaxed text-slate-600">{d}</p></div>
+          <div className="mt-14 grid border-t border-[#cbd6de] md:grid-cols-2 md:gap-x-12">
+            {FEATURES.map(({ icon: Ic, t, d }, i) => (
+              <article key={t} className="lp-feature group grid grid-cols-[34px_1fr_auto] gap-4 border-b border-[#cbd6de] py-6 md:py-7">
+                <span className="lp-mono pt-1 text-[11px] font-semibold text-[#087fb6]">{String(i + 1).padStart(2, '0')}</span>
+                <div><h3 className="lp-heading text-xl font-semibold tracking-[-0.02em] text-[#172435]">{t}</h3><p className="mt-2 leading-relaxed text-[#637284]">{d}</p></div>
+                <Ic size={22} strokeWidth={1.6} className="mt-1 text-[#7c8b99] transition-colors group-hover:text-[#0da2e7]" />
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Como funciona */}
-      <section className="bg-slate-50 px-5 py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-2xl text-center"><Eyebrow>Como funciona</Eyebrow><H2>Do cadastro ao site no ar, em uma tarde</H2></div>
-          <ol className="grid gap-5 md:grid-cols-4">
+      <section className="bg-white px-5 py-20 md:py-28">
+        <div className="mx-auto max-w-[1280px]">
+          <div className="max-w-3xl"><Eyebrow>Como funciona</Eyebrow><H2>Do cadastro ao ar.<br />Em uma tarde.</H2></div>
+          <ol className="mt-14 grid gap-10 md:grid-cols-4 md:gap-0">
             {[[UserPlus, 'Crie sua conta', 'Nome do provedor, e-mail e WhatsApp. O site já nasce com seus dados.'],
               [Palette, 'Escolha e personalize', 'Modelo, cores, fonte, logo e textos. Clique e edite direto na página.'],
               [ListChecks, 'Planos e cobertura', 'Cadastre velocidades, preços e as cidades e bairros que você atende.'],
               [Rocket, 'Publique', 'Assine por R$ 129,90/mês, conecte seu domínio e pronto.']].map(([Ic, t, d], i) => (
-              <li key={t} className="relative rounded-3xl border border-slate-200 bg-white p-6">
-                <span className="text-sm font-bold text-indigo-600">0{i + 1}</span>
-                <Ic className="mt-3 text-slate-900" /><p className="mt-4 font-semibold">{t}</p><p className="mt-2 text-sm leading-relaxed text-slate-600">{d}</p>
+              <li key={t} className="relative border-t-2 border-[#0da2e7] pt-5 md:pr-8">
+                <div className="flex items-center justify-between"><span className="lp-heading text-4xl font-semibold tracking-[-0.05em] text-[#c2d0da]">0{i + 1}</span><Ic size={23} strokeWidth={1.7} className="text-[#087fb6]" /></div>
+                <h3 className="lp-heading mt-8 text-xl font-semibold">{t}</h3><p className="mt-3 text-sm leading-relaxed text-[#637284]">{d}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-center text-slate-600">Travou em algo? <a href={WA} target="_blank" rel="noopener" className="font-semibold text-indigo-600 underline-offset-4 hover:underline">Nossa equipe ajuda pelo WhatsApp</a>, inclusive a personalizar para você.</p>
+          <p className="mt-12 border-l-2 border-[#0da2e7] pl-4 text-[#59697a]">Travou em algo? <a href={WA} target="_blank" rel="noopener" className="font-bold text-[#087fb6] underline decoration-[#8bd7f5] underline-offset-4 hover:text-[#075e88]">Nossa equipe ajuda pelo WhatsApp</a>, inclusive a personalizar para você.</p>
         </div>
       </section>
 
-      {/* Preço */}
-      <section id="preco" className="scroll-mt-16 px-5 py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-          <div><Eyebrow>Preço</Eyebrow><H2>Um plano. Tudo dentro.</H2>
-            <p className="mt-4 text-lg leading-relaxed text-slate-600">Sem taxa de setup, sem cobrança por visita, sem módulo escondido. Você personaliza de graça e só assina quando decidir publicar.</p>
-            <div className="mt-6 flex items-center gap-3 text-sm text-slate-500"><ShieldCheck size={18} className="text-emerald-500" /> Pagamento seguro pelo Mercado Pago. Cancele quando quiser.</div></div>
-          <div className="relative">
-            <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-indigo-500 to-cyan-400 opacity-25 blur-2xl" />
-            <div className="relative rounded-[1.75rem] border border-slate-200 bg-white p-8 shadow-xl">
-              <p className="font-semibold text-slate-500">WAAZ Provedores</p>
-              <p className="mt-2 flex items-baseline gap-1"><span className="text-5xl font-extrabold tracking-tight">R$ 129,90</span><span className="text-slate-500">/mês</span></p>
-              <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-                {['5 modelos de layout', 'Editor visual com salvamento automático', 'Consulta de cobertura por CEP', 'CRM com funil de vendas', 'ERP: clientes e financeiro', 'SEO técnico e dados estruturados', 'Hospedagem e SSL', 'Seu domínio próprio', 'WhatsApp flutuante', 'Suporte pelo WhatsApp'].map((t) => (
-                  <li key={t} className="flex gap-2 text-[15px]"><Check size={18} className="mt-0.5 shrink-0 text-emerald-500" />{t}</li>
-                ))}
-              </ul>
-              <a href="/cadastro" className="mt-8 flex items-center justify-center gap-2 rounded-full bg-indigo-600 py-4 font-semibold text-white hover:bg-indigo-700">Começar grátis agora <ArrowRight size={18} /></a>
+      <section id="preco" className="scroll-mt-20 bg-[#0da2e7] px-5 py-20 text-[#071421] md:py-28">
+        <div className="mx-auto grid max-w-[1280px] items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="lp-mono mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em]"><span className="h-2 w-2 bg-[#071421]" />Preço único</p>
+            <H2 className="!text-[#071421]">Um plano.<br />Tudo dentro.</H2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-[#12445d]">Sem taxa de setup, sem cobrança por visita, sem módulo escondido. Você personaliza de graça e só assina quando decidir publicar.</p>
+            <div className="mt-7 flex items-center gap-3 text-sm font-semibold"><ShieldCheck size={19} /> Pagamento seguro pelo Mercado Pago.<br className="sm:hidden" /> Cancele quando quiser.</div>
+          </div>
+          <div className="border border-[#071421] bg-white p-6 shadow-[10px_10px_0_#071421] sm:p-9 lg:col-span-7">
+            <div className="flex flex-col justify-between gap-5 border-b border-[#dce4e9] pb-7 sm:flex-row sm:items-end">
+              <div><p className="lp-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#637284]">WAAZ Provedores</p><p className="lp-heading mt-3 text-[3.2rem] font-semibold leading-none tracking-[-0.055em] text-[#111b29] sm:text-[4.3rem]">R$ 129,90</p></div>
+              <span className="pb-1 font-semibold text-[#637284]">por mês</span>
             </div>
+            <ul className="mt-7 grid gap-x-7 gap-y-4 sm:grid-cols-2">
+              {['5 modelos de layout', 'Editor visual com salvamento automático', 'Consulta de cobertura por CEP', 'CRM com funil de vendas', 'ERP: clientes e financeiro', 'SEO técnico e dados estruturados', 'Hospedagem e SSL', 'Seu domínio próprio', 'WhatsApp flutuante', 'Suporte pelo WhatsApp'].map((t) => (
+                <li key={t} className="flex gap-2.5 text-[15px] text-[#334255]"><Check size={17} className="mt-0.5 shrink-0 text-[#087fb6]" />{t}</li>
+              ))}
+            </ul>
+            <Button href="/cadastro" dark className="mt-8 w-full">Começar grátis agora</Button>
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="duvidas" className="scroll-mt-16 bg-slate-50 px-5 py-24">
-        <div className="mx-auto max-w-3xl">
-          <div className="mb-10 text-center"><Eyebrow>Dúvidas</Eyebrow><H2>Perguntas frequentes</H2></div>
-          <div className="space-y-3">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group rounded-2xl border border-slate-200 bg-white px-6 py-4 open:shadow-sm">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">{q}<ChevronDown size={20} className="shrink-0 transition group-open:rotate-180" /></summary>
-                <p className="mt-3 leading-relaxed text-slate-600">{a}</p>
+      <section id="duvidas" className="scroll-mt-20 bg-[#f3f6f8] px-5 py-20 md:py-28">
+        <div className="mx-auto grid max-w-[1100px] gap-12 md:grid-cols-[280px_1fr]">
+          <div><Eyebrow>Dúvidas</Eyebrow><H2 className="!text-[2.5rem]">Antes de<br />começar.</H2><p className="mt-5 text-[#637284]">O que você precisa saber, sem letra miúda.</p></div>
+          <div className="border-t border-[#bfcbd4]">
+            {FAQ.map(([q, a], i) => (
+              <details key={q} className="lp-faq group border-b border-[#bfcbd4]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-6 font-semibold text-[#1b2a3a]"><span className="flex gap-4"><span className="lp-mono pt-1 text-[10px] text-[#087fb6]">0{i + 1}</span>{q}</span><ChevronDown size={20} className="shrink-0 text-[#087fb6] transition-transform group-open:rotate-180" /></summary>
+                <p className="max-w-2xl pb-6 pl-9 leading-relaxed text-[#59697a]">{a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="px-5 py-20">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-[#0b1020] px-8 py-14 text-white md:px-14">
-          <div className="absolute inset-0 bg-[radial-gradient(50%_80%_at_100%_0%,rgba(6,182,212,.35),transparent),radial-gradient(50%_80%_at_0%_100%,rgba(79,70,229,.45),transparent)]" />
-          <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-            <div><p className="text-2xl font-bold md:text-3xl">Monte o site do seu provedor agora.</p><p className="mt-2 text-white/70">Grátis para personalizar. Leva menos tempo que um café.</p></div>
-            <div className="flex flex-wrap gap-3">
-              <a href="/cadastro" className="rounded-full bg-white px-6 py-3.5 font-semibold text-slate-900 hover:bg-slate-100">Criar meu site</a>
-              <a href={WA} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 font-semibold hover:bg-white/10"><MessageCircle size={18} /> Falar com a WAAZ</a>
-            </div>
+      <section className="bg-[#0b1421] px-5 py-20 text-white md:py-28">
+        <div className="mx-auto max-w-[1280px]">
+          <Eyebrow light>Seu próximo cliente está buscando</Eyebrow>
+          <div className="grid items-end gap-10 lg:grid-cols-12">
+            <h2 className="lp-heading text-[2.8rem] font-semibold leading-[0.98] tracking-[-0.05em] sm:text-[4rem] lg:col-span-8 lg:text-[5rem]">Coloque seu provedor<br /><span className="text-[#45c1f2]">no caminho dele.</span></h2>
+            <div className="lg:col-span-4"><p className="mb-6 text-lg text-[#a9b8c7]">Grátis para personalizar. Leva menos tempo que um café.</p><div className="flex flex-wrap gap-3"><Button href="/cadastro">Criar meu site</Button><a href={WA} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-[#405064] px-5 py-3 text-sm font-bold hover:border-[#45c1f2] hover:text-[#45c1f2]"><MessageCircle size={18} /> Falar com a WAAZ</a></div></div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 px-5 py-10 text-sm text-slate-500">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
-          <p>© {new Date().getFullYear()} WAAZ Tecnologia · CNPJ 57.657.318/0001-67 · Desde 2005 no mercado</p>
-          <div className="flex gap-5"><a href="https://waaz.com.br" className="hover:text-slate-900">waaz.com.br</a><a href={WA} className="hover:text-slate-900">(11) 92141-5762</a></div>
+      <footer className="border-t border-[#283748] bg-[#0b1421] px-5 py-9 text-sm text-[#8fa0b2]">
+        <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-4 md:flex-row md:items-center">
+          <p>© {new Date().getFullYear()} WAAZ Tecnologia · CNPJ 57.657.318/0001-67 · Desde 2005</p>
+          <div className="flex gap-6"><a href="https://waaz.com.br" className="hover:text-[#45c1f2]">waaz.com.br</a><a href={WA} className="hover:text-[#45c1f2]">(11) 92141-5762</a></div>
         </div>
       </footer>
 
-      <a href={WA} target="_blank" rel="noopener" aria-label="WhatsApp da WAAZ" className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-xl transition hover:scale-105"><MessageCircle size={26} /></a>
+      <a href={WA} target="_blank" rel="noopener" aria-label="WhatsApp da WAAZ" className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-[12px] bg-[#20ba5a] text-white shadow-[4px_4px_0_#071421] transition-transform hover:-translate-y-1"><MessageCircle size={26} /></a>
     </div>
   );
 }
