@@ -47,8 +47,8 @@ function Logo({ light }) {
   const b = site.brand;
   const inner = b.logo
     ? <img src={b.logo} alt={b.name} className="h-9 w-auto max-w-[170px] object-contain" />
-    : <span className={'flex items-center gap-2 text-lg font-bold tracking-tight ' + (light ? 'text-white' : 'text-fg')}>
-        <span className="grid h-9 w-9 place-items-center rounded-[calc(var(--r)*.6)] bg-p text-white"><I.Wifi size={18} /></span>{b.name}
+    : <span className={'flex items-center gap-2.5 text-lg font-extrabold tracking-[-0.03em] ' + (light ? 'text-white' : 'text-fg')}>
+        <span className="grid h-10 w-10 place-items-center rounded-[calc(var(--r)*.45)] bg-p text-white"><I.Wifi size={18} /></span>{b.name}
       </span>;
   if (edit) return <button type="button" title="Clique para trocar o logo" onClick={(e) => { stop(e); pick('brand.logo'); }} className="wz-img relative">{inner}<span className="wz-tag"><I.ImageUp size={12} /> Trocar logo</span></button>;
   return <A className="shrink-0">{inner}</A>;
@@ -56,12 +56,20 @@ function Logo({ light }) {
 
 // ---------- tema ----------
 const rgb = (hex) => { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`; };
-export function themeVars(t) {
+export function themeVars(t, layout = '') {
   const dark = t.mode === 'dark';
+  const palettes = {
+    aurora: { bg: '#09070f', bg2: '#100d18', card: '#15111f', fg: '#f7f4fb', mu: '#aaa3b5', bd: '#2c2538' },
+    pulso: { bg: '#fbfcf9', bg2: '#f0f4f0', card: '#ffffff', fg: '#13211c', mu: '#5d6c65', bd: '#d9e2dc' },
+    prisma: { bg: '#fcfcff', bg2: '#f2f4f9', card: '#ffffff', fg: '#12182a', mu: '#626c81', bd: '#dce1eb' },
+    atlas: { bg: '#ffffff', bg2: '#f4f5f3', card: '#ffffff', fg: '#171b21', mu: '#646b73', bd: '#dedfdf' },
+    nexo: { bg: '#07100c', bg2: '#0c1812', card: '#102019', fg: '#f2f7ef', mu: '#9eaea3', bd: '#22382b' },
+  };
   const c = {
     p: t.primary, a: t.accent,
     bg: dark ? '#070a14' : '#ffffff', bg2: dark ? '#0c1222' : '#f5f7fb', card: dark ? '#0f1629' : '#ffffff',
     fg: dark ? '#eef1f8' : '#0b1020', mu: dark ? '#9aa3b8' : '#5a6478', bd: dark ? '#1c2440' : '#e5e8f0',
+    ...(palettes[layout] || {}),
   };
   const v = { '--r': `${t.radius ?? 16}px`, '--font': `"${t.font}"` };
   for (const [k, hex] of Object.entries(c)) { v['--' + k] = hex; v['--' + k + 'c'] = rgb(hex); }
@@ -93,9 +101,9 @@ function Header() {
   const isActive = (it) => multi && it.to === page;
   const link = (it, extra = '') => (
     <A key={it.label} to={it.to} hash={it.hash} onClick={() => setOpen(false)}
-      className={`text-[15px] font-medium transition hover:opacity-100 ${isActive(it) ? 'opacity-100 text-p' : 'opacity-80'} ${extra}`}>{it.label}</A>
+      className={`text-[15px] font-medium transition hover:opacity-100 ${isActive(it) ? `opacity-100 ${light ? 'text-a' : 'text-p'}` : 'opacity-80'} ${extra}`}>{it.label}</A>
   );
-  const cta = <A to={multi ? 'planos' : ''} hash={multi ? undefined : 'planos'} className="rounded-[var(--r)] bg-p px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110">{h.cta || 'Assine agora'}</A>;
+  const cta = <A to={multi ? 'planos' : ''} hash={multi ? undefined : 'planos'} className="rounded-[calc(var(--r)*.55)] bg-p px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110">{h.cta || 'Assine agora'}</A>;
   const textCol = light ? 'text-white' : 'text-fg';
 
   return (
@@ -340,99 +348,134 @@ function LeadModal({ plan, addr, source, onClose }) {
 
 // ---------- seções ----------
 const Wrap = ({ id, alt, children, className = '' }) => (
-  <section id={id} className={`scroll-mt-24 px-5 py-20 md:py-24 ${alt ? 'bg-bg2' : ''} ${className}`}><div className="mx-auto max-w-7xl">{children}</div></section>
+  <section id={id} className={`scroll-mt-24 px-5 py-24 md:py-28 ${alt ? 'bg-bg2' : 'bg-bg'} ${className}`}><div className="mx-auto max-w-[1280px]">{children}</div></section>
 );
-const Head = ({ k, center = true }) => (
-  <div className={`mb-12 max-w-2xl ${center ? 'mx-auto text-center' : ''}`}>
-    <T k={`content.${k}.title`} as="h2" className="block text-[1.75rem] font-bold leading-tight tracking-tight md:text-[2.1rem]" />
-    <T k={`content.${k}.subtitle`} as="p" multi className="mt-3 block text-[17px] leading-relaxed text-mu" />
-  </div>
-);
+const Head = ({ k, center }) => {
+  const { site } = useS();
+  const centered = center ?? site.layout === 'prisma';
+  return (
+    <div className={`mb-14 max-w-3xl ${centered ? 'mx-auto text-center' : ''}`}>
+      <div className={`mb-5 h-1 w-10 bg-p ${centered ? 'mx-auto' : ''}`} />
+      <T k={`content.${k}.title`} as="h2" className="block text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[3.35rem]" />
+      <T k={`content.${k}.subtitle`} as="p" multi className="mt-5 block text-lg leading-relaxed text-mu" />
+    </div>
+  );
+};
 
 function Hero() {
-  const { site, edit, pick, multi } = useS();
+  const { site, edit, pick } = useS();
   const L = site.layout;
   const img = site.content.hero.image;
   const featured = site.plans.find((p) => p.featured && p.active !== false) || site.plans[0];
-  const overlayPad = site.header.overlay ? 'pt-32 md:pt-40' : 'pt-14 md:pt-20';
+  const overlayPad = site.header.overlay ? 'pt-28 md:pt-36' : 'pt-12 md:pt-20';
   const imgBtn = edit && (
-    <button onClick={(e) => { stop(e); pick('content.hero.image'); }} className="absolute right-4 top-24 z-20 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-black/80">
+    <button onClick={(e) => { stop(e); pick('content.hero.image'); }} className="absolute right-4 top-24 z-20 flex items-center gap-1.5 rounded-md bg-black/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/90">
       <I.ImageUp size={14} /> {img ? 'Trocar imagem de fundo' : 'Adicionar imagem de fundo'}
     </button>
   );
-  const title = 'block text-[1.9rem] font-extrabold leading-[1.12] tracking-tight md:text-[2.35rem]';
-  const eyebrow = (cls = '') => <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold ${cls}`}><I.Sparkles size={14} /><T k="content.hero.eyebrow" /></span>;
+  const title = 'site-title block text-[2.75rem] font-extrabold leading-[.97] tracking-[-0.055em] sm:text-[3.7rem] lg:text-[4.65rem]';
+  const eyebrow = (light = false) => <span className={`inline-flex items-center gap-2.5 rounded-md border px-3 py-2 text-[11px] font-bold uppercase tracking-[0.11em] ${light ? 'border-white/20 bg-white/5 text-white' : 'border-bd bg-card text-p'}`}><I.Radio size={14} /><T k="content.hero.eyebrow" /></span>;
   const ctas = (light) => (
     <div className="mt-8 flex flex-wrap gap-3">
-      <A to="planos" hash="planos" className="inline-flex items-center gap-2 rounded-[var(--r)] bg-p px-6 py-3.5 font-semibold text-white shadow-lg shadow-p/25 hover:brightness-110">Ver planos <I.ArrowRight size={18} /></A>
-      <a href={waLink(site.whatsapp.number || site.contact.whatsapp, site.whatsapp.message)} target="_blank" rel="noopener" className={`inline-flex items-center gap-2 rounded-[var(--r)] border px-6 py-3.5 font-semibold ${light ? 'border-white/25 text-white hover:bg-white/10' : 'border-bd hover:bg-bg2'}`}><I.MessageCircle size={18} /> Falar no WhatsApp</a>
+      <A to="planos" hash="planos" className="group inline-flex items-center gap-3 rounded-[calc(var(--r)*.7)] bg-p px-6 py-3.5 font-bold text-white transition hover:brightness-110">Ver planos <I.ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></A>
+      <a href={waLink(site.whatsapp.number || site.contact.whatsapp, site.whatsapp.message)} target="_blank" rel="noopener" className={`inline-flex items-center gap-2 rounded-[calc(var(--r)*.7)] border px-6 py-3.5 font-bold ${light ? 'border-white/25 text-white hover:border-white/60' : 'border-bd bg-card hover:border-p'}`}><I.MessageCircle size={18} /> Falar no WhatsApp</a>
     </div>
   );
 
-  if (L === 'aurora' || L === 'nexo') {
+  if (L === 'aurora') {
     return (
-      <section className={`relative overflow-hidden bg-[#05070f] px-5 pb-20 text-white ${overlayPad}`}>
-        {img ? <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" /> : null}
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 60% at 15% 10%, color-mix(in srgb, var(--p) 55%, transparent), transparent), radial-gradient(50% 50% at 90% 80%, color-mix(in srgb, var(--a) 35%, transparent), transparent)' }} />
-        <FiberArt className="pointer-events-none absolute -right-20 bottom-0 w-[900px] max-w-none opacity-70" />
+      <section className={`relative min-h-[760px] overflow-hidden bg-bg px-5 pb-24 text-white ${overlayPad}`}>
+        {img && <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" /><div className="absolute inset-0 bg-bg/75" /></>}
+        <div className="pointer-events-none absolute -right-48 top-20 h-[620px] w-[620px] rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -right-24 top-44 h-[380px] w-[380px] rounded-full border border-a/25" />
+        <FiberArt className="pointer-events-none absolute -right-20 bottom-0 w-[900px] max-w-none opacity-35" />
         {imgBtn}
-        <div className={`relative mx-auto grid max-w-7xl items-center gap-12 ${L === 'nexo' ? 'lg:grid-cols-[1.15fr_.85fr]' : ''}`}>
-          <div className={L === 'aurora' ? 'max-w-3xl' : ''}>
-            {eyebrow('bg-white/10 text-white ring-1 ring-white/15')}
-            <T k="content.hero.title" as="h1" className={title + ' mt-5'} />
-            <T k="content.hero.subtitle" as="p" multi className="mt-5 block max-w-xl text-lg leading-relaxed text-white/75" />
-            {L === 'aurora' ? (<><Coverage variant="hero-dark" className="mt-8 max-w-2xl" /><Chips light /></>) : ctas(true)}
+        <div className="relative mx-auto grid max-w-[1280px] items-center gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            {eyebrow(true)}
+            <T k="content.hero.title" as="h1" className={title + ' mt-7 max-w-4xl lg:text-[5.25rem]'} />
+            <T k="content.hero.subtitle" as="p" multi className="mt-7 block max-w-xl text-lg leading-relaxed text-white/70" />
+            <Coverage variant="hero-dark" className="mt-9 max-w-2xl" />
+            <Chips light />
           </div>
-          {L === 'nexo' && featured && <FeaturedCard plan={featured} />}
+          <div className="hidden border-l border-white/15 pl-10 lg:col-span-4 lg:block">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-a">Fibra de ponta a ponta</p>
+            <p className="mt-8 flex items-end gap-3"><span className="text-[8rem] font-extrabold leading-none tracking-[-0.08em]">{featured?.speed}</span><span className="pb-4 text-xl font-bold text-white/60">{featured?.unit}</span></p>
+            <p className="mt-5 max-w-xs text-lg leading-relaxed text-white/60">Velocidade para a rotina da sua casa, sem complicar a contratação.</p>
+            <div className="mt-10 border-t border-white/15 pt-5 text-sm text-white/60"><span className="mr-2 inline-block h-2 w-2 bg-a" /> Rede monitorada 24 horas</div>
+          </div>
         </div>
       </section>
     );
   }
+
+  if (L === 'nexo') {
+    return (
+      <section className={`relative min-h-[750px] overflow-hidden bg-bg px-5 pb-24 text-white ${overlayPad}`}>
+        {img && <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" /><div className="absolute inset-0 bg-bg/80" /></>}
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px bg-white/5 lg:block" />
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-white/10" />
+        <FiberArt className="pointer-events-none absolute -right-32 top-28 w-[850px] max-w-none opacity-30" />
+        {imgBtn}
+        <div className="relative mx-auto grid max-w-[1280px] items-center gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            {eyebrow(true)}
+            <T k="content.hero.title" as="h1" className={title + ' mt-7'} />
+            <T k="content.hero.subtitle" as="p" multi className="mt-7 block max-w-xl text-lg leading-relaxed text-white/65" />
+            {ctas(true)}
+            <Chips light />
+          </div>
+          <div className="lg:col-span-5">{featured && <FeaturedCard plan={featured} />}</div>
+        </div>
+      </section>
+    );
+  }
+
   if (L === 'prisma') {
     return (
-      <section className={`relative overflow-hidden px-5 pb-16 ${overlayPad}`}>
-        <div className="absolute inset-x-0 top-0 h-[520px]" style={{ background: 'radial-gradient(50% 60% at 50% 0%, color-mix(in srgb, var(--p) 14%, transparent), transparent)' }} />
+      <section className={`relative overflow-hidden border-b border-bd bg-bg px-5 pb-20 ${overlayPad}`}>
+        <div className="pointer-events-none absolute left-1/2 top-24 h-[460px] w-[460px] -translate-x-1/2 rounded-full border border-p/10" />
+        <div className="pointer-events-none absolute left-1/2 top-44 h-[280px] w-[280px] -translate-x-1/2 rounded-full border border-a/15" />
         {imgBtn}
-        <div className="relative mx-auto max-w-3xl text-center">
-          {eyebrow('bg-p/10 text-p')}
-          <T k="content.hero.title" as="h1" className={title + ' mt-5'} />
-          <T k="content.hero.subtitle" as="p" multi className="mx-auto mt-5 block max-w-2xl text-lg leading-relaxed text-mu" />
-          <div className="mx-auto mt-8 max-w-2xl rounded-[calc(var(--r)*1.2)] border border-bd bg-card p-4 text-left shadow-xl shadow-black/5"><Coverage /></div>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="relative mx-auto max-w-5xl text-center">
+          {eyebrow(false)}
+          <T k="content.hero.title" as="h1" className={title + ' mx-auto mt-8 max-w-5xl lg:text-[4.9rem]'} />
+          <T k="content.hero.subtitle" as="p" multi className="mx-auto mt-7 block max-w-2xl text-lg leading-relaxed text-mu" />
+          <div className="mx-auto mt-10 max-w-3xl rounded-[calc(var(--r)*.85)] border border-bd bg-card p-5 text-left shadow-[8px_8px_0_rgb(var(--pc)/.08)] md:p-7"><Coverage /></div>
+          <div className="mx-auto mt-10 grid max-w-4xl border-y border-bd sm:grid-cols-3">
             {site.plans.filter((p) => p.active !== false && p.category !== 'empresarial').slice(0, 3).map((p) => (
-              <A key={p.id} to="planos" hash="planos" className={`rounded-full border px-4 py-2 text-sm font-semibold ${p.featured ? 'border-p bg-p text-white' : 'border-bd bg-card'}`}>{p.speed} {p.unit} · {money(p.price)}</A>
+              <A key={p.id} to="planos" hash="planos" className={`border-b border-bd px-4 py-5 text-sm font-bold last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0 ${p.featured ? 'text-p' : 'text-fg'} hover:bg-bg2`}><span className="mr-2 text-xl">{p.speed} {p.unit}</span>{money(p.price)}</A>
             ))}
           </div>
         </div>
       </section>
     );
   }
-  // pulso e atlas: dividido
+
+  // Pulso e Atlas: composição dividida, cada um com sua própria linguagem.
   return (
-    <section className={`relative overflow-hidden px-5 pb-20 ${overlayPad} ${L === 'atlas' ? 'bg-bg2' : ''}`}>
-      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-15" />}
+    <section className={`relative overflow-hidden px-5 pb-24 ${overlayPad} ${L === 'atlas' ? 'border-b border-bd bg-bg2' : 'bg-bg'}`}>
+      {img && <><img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-15" /><div className="absolute inset-0 bg-bg/80" /></>}
+      {L === 'pulso' && <div className="pointer-events-none absolute bottom-0 left-0 top-0 hidden w-3 bg-p lg:block" />}
       {imgBtn}
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
-        <div>
-          {eyebrow('bg-p/10 text-p')}
-          <T k="content.hero.title" as="h1" className={title + ' mt-5'} />
-          <T k="content.hero.subtitle" as="p" multi className="mt-5 block max-w-xl text-lg leading-relaxed text-mu" />
+      <div className="relative mx-auto grid max-w-[1280px] items-center gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {eyebrow(false)}
+          <T k="content.hero.title" as="h1" className={title + ' mt-7 max-w-3xl'} />
+          <T k="content.hero.subtitle" as="p" multi className="mt-7 block max-w-xl text-lg leading-relaxed text-mu" />
           {ctas(false)}
           <Chips />
         </div>
-        {L === 'pulso' ? (
-          <div className="relative">
-            <div className="absolute -inset-6 -z-0 rounded-[2rem] opacity-60 blur-2xl" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--p) 30%, transparent), color-mix(in srgb, var(--a) 30%, transparent))' }} />
-            <div className="relative rounded-[calc(var(--r)*1.4)] border border-bd bg-card p-6 shadow-2xl shadow-black/10 md:p-8">
-              <p className="flex items-center gap-2 text-sm font-semibold text-p"><I.Radar size={16} /> Consulta de cobertura</p>
-              <T k="content.cobertura.title" as="p" className="mt-2 block text-xl font-bold" />
-              <T k="content.cobertura.subtitle" as="p" multi className="mb-5 mt-1 block text-[15px] text-mu" />
+        <div className="lg:col-span-5">
+          {L === 'pulso' ? (
+            <div className="relative rounded-[calc(var(--r)*.9)] border border-bd bg-card p-6 md:p-8" style={{ boxShadow: '9px 9px 0 color-mix(in srgb, var(--p) 12%, transparent)' }}>
+              <div className="mb-5 flex items-center justify-between gap-4 border-b border-bd pb-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-p"><I.Radar size={17} /> Consulta de cobertura</p><span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Online</span></div>
+              <T k="content.cobertura.title" as="p" className="block text-2xl font-extrabold tracking-[-0.03em]" />
+              <T k="content.cobertura.subtitle" as="p" multi className="mb-6 mt-2 block text-[15px] leading-relaxed text-mu" />
               <Coverage />
             </div>
-          </div>
-        ) : (
-          <SpeedArt plan={featured} />
-        )}
+          ) : <SpeedArt plan={featured} />}
+        </div>
       </div>
     </section>
   );
@@ -441,7 +484,7 @@ function Hero() {
 function Chips({ light }) {
   const items = [[I.Zap, 'Fibra até sua casa'], [I.Wrench, 'Instalação grátis'], [I.Headphones, 'Suporte local']];
   return (
-    <div className={`mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm ${light ? 'text-white/70' : 'text-mu'}`}>
+    <div className={`mt-9 flex flex-wrap gap-x-7 gap-y-3 border-t pt-5 text-sm ${light ? 'border-white/15 text-white/65' : 'border-bd text-mu'}`}>
       {items.map(([Ic, t]) => <span key={t} className="flex items-center gap-2"><Ic size={16} className="text-a" />{t}</span>)}
     </div>
   );
@@ -449,17 +492,15 @@ function Chips({ light }) {
 
 function FeaturedCard({ plan }) {
   return (
-    <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-1 rounded-[calc(var(--r)*1.6)] bg-gradient-to-br from-p to-a opacity-70 blur-xl" />
-      <div className="relative rounded-[calc(var(--r)*1.5)] border border-white/15 bg-[#0b1020]/80 p-7 backdrop-blur-xl">
-        <div className="flex items-center justify-between"><span className="rounded-full bg-a/20 px-3 py-1 text-xs font-bold text-a">{plan.badge || 'Destaque'}</span><I.Gauge className="text-white/60" /></div>
-        <p className="mt-6 text-sm text-white/60">Plano {plan.name}</p>
-        <p className="mt-1 flex items-baseline gap-2"><span className="text-6xl font-extrabold tracking-tight">{plan.speed}</span><span className="text-xl font-semibold text-white/70">{plan.unit}</span></p>
-        <ul className="mt-5 space-y-2 text-sm text-white/75">{plan.features.slice(0, 3).map((f) => <li key={f} className="flex items-center gap-2"><I.Check size={16} className="text-a" />{f}</li>)}</ul>
-        <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-5">
-          <div><p className="text-xs text-white/50">por apenas</p><p className="text-2xl font-bold">{money(plan.price)}<span className="text-sm font-medium text-white/60">/mês</span></p></div>
-          <A to="planos" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black">Assinar</A>
-        </div>
+    <div className="relative mx-auto w-full max-w-md border border-white/20 bg-card p-7 text-white shadow-[10px_10px_0_rgba(163,230,53,.12)] md:p-8">
+      <div className="absolute inset-x-0 top-0 h-1 bg-a" />
+      <div className="flex items-center justify-between"><span className="rounded-md bg-a px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#102008]">{plan.badge || 'Destaque'}</span><I.Gauge className="text-a" /></div>
+      <p className="mt-10 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">Plano {plan.name}</p>
+      <p className="mt-2 flex items-baseline gap-3"><span className="text-8xl font-extrabold tracking-[-0.07em]">{plan.speed}</span><span className="text-xl font-bold text-a">{plan.unit}</span></p>
+      <ul className="mt-7 space-y-3 text-sm text-white/75">{plan.features.slice(0, 3).map((f) => <li key={f} className="flex items-center gap-2.5"><I.Check size={17} className="text-a" />{f}</li>)}</ul>
+      <div className="mt-8 flex items-end justify-between gap-4 border-t border-white/15 pt-6">
+        <div><p className="text-xs uppercase tracking-[0.12em] text-white/45">Mensalidade</p><p className="mt-1 text-3xl font-extrabold">{money(plan.price)}<span className="text-sm font-medium text-white/55">/mês</span></p></div>
+        <A to="planos" className="rounded-md bg-a px-5 py-3 text-sm font-extrabold text-[#102008] hover:brightness-110">Assinar</A>
       </div>
     </div>
   );
@@ -467,16 +508,16 @@ function FeaturedCard({ plan }) {
 
 function SpeedArt({ plan }) {
   return (
-    <div className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[calc(var(--r)*1.4)] bg-p text-white shadow-2xl">
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 70% at 80% 20%, color-mix(in srgb, var(--a) 60%, transparent), transparent)' }} />
-      <FiberArt className="absolute inset-0 h-full w-full opacity-60 mix-blend-screen" />
-      <div className="relative text-center">
-        <p className="text-sm font-semibold uppercase tracking-[.2em] text-white/70">até</p>
-        <p className="text-7xl font-extrabold tracking-tight md:text-8xl">{plan?.speed}<span className="ml-2 text-3xl font-bold">{plan?.unit}</span></p>
-        <p className="mt-2 text-white/80">de pura fibra óptica</p>
+    <div className="relative min-h-[510px] overflow-hidden rounded-[calc(var(--r)*.8)] bg-[#171b21] text-white shadow-[10px_10px_0_rgb(var(--pc)/.13)]">
+      <div className="flex items-center justify-between border-b border-white/15 px-6 py-4 text-[11px] font-bold uppercase tracking-[0.16em]"><span className="flex items-center gap-2"><span className="h-2 w-2 bg-a" /> Rede de alta performance</span><I.Activity size={17} className="text-a" /></div>
+      <FiberArt className="absolute inset-x-0 top-20 w-full opacity-25" />
+      <div className="relative px-8 py-16 text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/50">Planos de até</p>
+        <p className="mt-3 text-[7rem] font-extrabold leading-none tracking-[-0.075em] md:text-[8rem]">{plan?.speed}</p>
+        <p className="mt-2 text-2xl font-bold text-a">{plan?.unit} <span className="font-medium text-white/60">de fibra óptica</span></p>
       </div>
-      <div className="absolute bottom-5 left-5 right-5 flex justify-between rounded-[var(--r)] bg-white/15 px-4 py-3 text-sm backdrop-blur">
-        <span className="flex items-center gap-2"><I.Download size={16} /> Download</span><span className="flex items-center gap-2"><I.Upload size={16} /> Upload</span><span className="flex items-center gap-2"><I.Activity size={16} /> Baixa latência</span>
+      <div className="absolute bottom-0 left-0 right-0 grid grid-cols-3 border-t border-white/15 bg-white/5 text-center text-xs sm:text-sm">
+        {[[I.Download, 'Download'], [I.Upload, 'Upload'], [I.Activity, 'Baixa latência']].map(([Ic, label]) => <span key={label} className="flex flex-col items-center gap-2 border-r border-white/10 px-2 py-5 last:border-r-0"><Ic size={17} className="text-a" />{label}</span>)}
       </div>
     </div>
   );
@@ -487,27 +528,18 @@ function CoverageSection({ full }) {
   return (
     <Wrap id="cobertura" alt>
       <Editable panel="coverage" label="Editar áreas de cobertura">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <span className="grid h-12 w-12 place-items-center rounded-[var(--r)] bg-p/10 text-p"><I.MapPinned /></span>
-            <T k="content.cobertura.title" as="h2" className="mt-5 block text-[1.75rem] font-bold leading-tight md:text-[2.1rem]" />
-            <T k="content.cobertura.subtitle" as="p" multi className="mt-3 block text-[17px] text-mu" />
-            <div className="mt-6 flex flex-wrap gap-2">
-              {site.coverage.areas.map((a) => <span key={a.id} className="rounded-full border border-bd bg-card px-3 py-1.5 text-sm"><I.MapPin size={13} className="mr-1 inline text-p" />{a.city} - {a.uf}</span>)}
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-p"><I.MapPinned size={18} /> Onde a fibra chega</span>
+            <T k="content.cobertura.title" as="h2" className="mt-6 block text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[3.35rem]" />
+            <T k="content.cobertura.subtitle" as="p" multi className="mt-5 block text-lg leading-relaxed text-mu" />
+            <div className="mt-8 flex flex-wrap gap-2">
+              {site.coverage.areas.map((a) => <span key={a.id} className="rounded-md border border-bd bg-card px-3 py-2 text-sm font-semibold"><I.MapPin size={13} className="mr-1.5 inline text-p" />{a.city} - {a.uf}</span>)}
             </div>
           </div>
-          <div className="rounded-[calc(var(--r)*1.2)] border border-bd bg-card p-6 shadow-xl shadow-black/5"><Coverage /></div>
+          <div className="rounded-[calc(var(--r)*.85)] border border-bd bg-card p-6 md:p-8 lg:col-span-7" style={{ boxShadow: '8px 8px 0 color-mix(in srgb, var(--p) 8%, transparent)' }}><Coverage /></div>
         </div>
-        {full && (
-          <div className="mt-14 grid gap-4 md:grid-cols-2">
-            {site.coverage.areas.map((a) => (
-              <div key={a.id} className="rounded-[var(--r)] border border-bd bg-card p-5">
-                <p className="font-semibold">{a.city} - {a.uf}</p>
-                <p className="mt-2 text-sm leading-relaxed text-mu">{a.mode === 'all' ? 'Cidade inteira atendida.' : a.bairros.join(' · ')}</p>
-              </div>
-            ))}
-          </div>
-        )}
+        {full && <div className="mt-14 grid border-t border-bd md:grid-cols-2">{site.coverage.areas.map((a) => <div key={a.id} className="border-b border-bd py-6 md:odd:pr-8 md:even:border-l md:even:pl-8"><p className="flex items-center gap-2 text-xl font-extrabold"><I.MapPin size={19} className="text-p" />{a.city} - {a.uf}</p><p className="mt-3 text-sm leading-relaxed text-mu">{a.mode === 'all' ? 'Cidade inteira atendida.' : a.bairros.join(' · ')}</p></div>)}</div>}
       </Editable>
     </Wrap>
   );
@@ -523,32 +555,26 @@ function Plans({ limit }) {
   if (limit) list = list.slice(0, limit);
   return (
     <Wrap id="planos">
-      <Head k="planos" />
-      {cats.length > 1 && (
-        <div className="mb-10 flex justify-center"><div className="inline-flex rounded-full bg-bg2 p-1">
-          {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={`rounded-full px-5 py-2 text-sm font-semibold capitalize transition ${cat === c ? 'bg-p text-white shadow' : 'text-mu'}`}>{c}</button>)}
-        </div></div>
-      )}
-      <div className={`mx-auto grid gap-6 ${list.length >= 3 ? 'max-w-6xl md:grid-cols-2 lg:grid-cols-3' : 'max-w-3xl md:grid-cols-2'}`}>
+      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><Head k="planos" center={false} />
+        {cats.length > 1 && <div className="mb-14 inline-flex self-start rounded-lg border border-bd bg-bg2 p-1 md:self-auto">{cats.map((c) => <button key={c} onClick={() => setCat(c)} className={`rounded-md px-5 py-2.5 text-sm font-bold capitalize transition ${cat === c ? 'bg-fg text-bg' : 'text-mu hover:text-fg'}`}>{c}</button>)}</div>}
+      </div>
+      <div className={`mx-auto grid items-stretch gap-6 ${list.length >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'max-w-4xl md:grid-cols-2'}`}>
         {list.map((p) => (
           <div key={p.id} onClick={edit ? (e) => { stop(e); focus('plans', p.id); } : undefined}
-            className={`relative flex flex-col rounded-[calc(var(--r)*1.2)] border p-7 transition ${edit ? 'wz-block cursor-pointer' : 'hover:-translate-y-1 hover:shadow-2xl'} ${p.featured ? 'border-p bg-card shadow-xl shadow-p/10 ring-1 ring-p' : 'border-bd bg-card'}`}>
+            style={p.featured ? { boxShadow: '8px 8px 0 color-mix(in srgb, var(--a) 24%, transparent)' } : undefined}
+            className={`relative flex flex-col rounded-[calc(var(--r)*.85)] border p-7 transition md:p-8 ${edit ? 'wz-block cursor-pointer' : 'hover:-translate-y-1'} ${p.featured ? 'border-p bg-p text-white' : 'border-bd bg-card text-fg'}`}>
             {edit && <span className="wz-tag"><I.PencilLine size={12} /> Editar plano</span>}
-            {p.badge && <span className="absolute -top-3 left-7 rounded-full bg-p px-3 py-1 text-xs font-bold text-white">{p.badge}</span>}
-            <p className="font-semibold text-mu">{p.name}</p>
-            <p className="mt-2 flex items-baseline gap-1.5"><span className="text-5xl font-extrabold tracking-tight">{p.speed}</span><span className="text-lg font-bold text-p">{p.unit}</span></p>
-            <ul className="mt-6 flex-1 space-y-3 text-[15px]">{p.features.map((f) => <li key={f} className="flex gap-2.5"><I.CircleCheck size={19} className="mt-0.5 shrink-0 text-p" />{f}</li>)}</ul>
-            <div className="mt-7 border-t border-bd pt-6">
-              <p className="text-3xl font-bold">{money(p.price)}<span className="text-base font-medium text-mu">/mês</span></p>
-              <button onClick={edit ? undefined : () => setLead({ plan: p, source: 'site-plano' })} className={`mt-4 w-full rounded-[var(--r)] py-3.5 font-semibold transition ${p.featured ? 'bg-p text-white hover:brightness-110' : 'bg-bg2 hover:bg-p hover:text-white'}`}>Contratar agora</button>
+            {p.badge && <span className={`absolute -top-3 left-7 rounded-md px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] ${p.featured ? 'bg-a text-[#11180d]' : 'bg-fg text-bg'}`}>{p.badge}</span>}
+            <div className="flex items-center justify-between"><p className={`font-bold uppercase tracking-[0.1em] ${p.featured ? 'text-white/70' : 'text-mu'}`}>{p.name}</p><I.Wifi size={20} className={p.featured ? 'text-white/60' : 'text-p'} /></div>
+            <p className="mt-6 flex items-baseline gap-2"><span className="text-7xl font-extrabold tracking-[-0.065em]">{p.speed}</span><span className={`text-lg font-bold ${p.featured ? 'text-white/75' : 'text-p'}`}>{p.unit}</span></p>
+            <ul className="mt-8 flex-1 space-y-3.5 text-[15px]">{p.features.map((f) => <li key={f} className="flex gap-2.5 leading-relaxed"><I.Check size={18} className={`mt-0.5 shrink-0 ${p.featured ? 'text-white' : 'text-p'}`} />{f}</li>)}</ul>
+            <div className={`mt-8 border-t pt-6 ${p.featured ? 'border-white/25' : 'border-bd'}`}>
+              <p className="text-3xl font-extrabold tracking-[-0.04em]">{money(p.price)}<span className={`text-sm font-medium ${p.featured ? 'text-white/65' : 'text-mu'}`}>/mês</span></p>
+              <button onClick={edit ? undefined : () => setLead({ plan: p, source: 'site-plano' })} className={`group mt-5 flex w-full items-center justify-between rounded-[calc(var(--r)*.6)] px-5 py-3.5 font-bold transition ${p.featured ? 'bg-white text-[#111827] hover:bg-white/90' : 'bg-fg text-bg hover:bg-p hover:text-white'}`}>Contratar agora <I.ArrowUpRight size={18} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></button>
             </div>
           </div>
         ))}
-        {edit && (
-          <button onClick={(e) => { stop(e); focus('plans', 'new'); }} className="grid min-h-[300px] place-items-center rounded-[calc(var(--r)*1.2)] border-2 border-dashed border-bd text-mu hover:border-p hover:text-p">
-            <span className="flex flex-col items-center gap-2 font-semibold"><I.Plus /> Adicionar plano</span>
-          </button>
-        )}
+        {edit && <button onClick={(e) => { stop(e); focus('plans', 'new'); }} className="grid min-h-[300px] place-items-center rounded-[calc(var(--r)*.85)] border-2 border-dashed border-bd text-mu hover:border-p hover:text-p"><span className="flex flex-col items-center gap-2 font-semibold"><I.Plus /> Adicionar plano</span></button>}
       </div>
       {lead && <LeadModal {...lead} onClose={() => setLead(null)} />}
     </Wrap>
@@ -559,18 +585,20 @@ function Benefits() {
   const { site } = useS();
   return (
     <Wrap id="beneficios" alt>
-      <Head k="beneficios" />
-      <Editable panel="content" id="beneficios" label="Ícones e itens">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {site.content.beneficios.items.map((b, i) => (
-            <div key={i} className="rounded-[var(--r)] border border-bd bg-card p-6">
-              <span className="grid h-12 w-12 place-items-center rounded-[calc(var(--r)*.75)] bg-gradient-to-br from-p to-a text-white"><Icon name={b.icon} size={22} /></span>
-              <T k={`content.beneficios.items.${i}.title`} as="h3" className="mt-5 block text-lg font-semibold" />
-              <T k={`content.beneficios.items.${i}.text`} as="p" multi className="mt-2 block text-[15px] leading-relaxed text-mu" />
-            </div>
-          ))}
-        </div>
-      </Editable>
+      <div className="grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-5"><Head k="beneficios" center={false} /></div>
+        <Editable panel="content" id="beneficios" label="Ícones e itens" className="lg:col-span-7">
+          <div className="grid border-t border-bd sm:grid-cols-2 sm:gap-x-10">
+            {site.content.beneficios.items.map((b, i) => (
+              <div key={i} className="group border-b border-bd py-7">
+                <div className="flex items-center justify-between"><span className="text-xs font-bold tracking-[0.14em] text-p">0{i + 1}</span><Icon name={b.icon} size={24} strokeWidth={1.6} className="text-p" /></div>
+                <T k={`content.beneficios.items.${i}.title`} as="h3" className="mt-6 block text-2xl font-extrabold tracking-[-0.03em]" />
+                <T k={`content.beneficios.items.${i}.text`} as="p" multi className="mt-3 block text-[15px] leading-relaxed text-mu" />
+              </div>
+            ))}
+          </div>
+        </Editable>
+      </div>
     </Wrap>
   );
 }
@@ -579,16 +607,17 @@ function About() {
   const { site } = useS();
   return (
     <Wrap id="sobre">
-      <div className="grid items-center gap-12 lg:grid-cols-2">
-        <div>
-          <T k="content.sobre.title" as="h2" className="block text-[1.75rem] font-bold leading-tight md:text-[2.1rem]" />
-          <T k="content.sobre.text" as="p" multi className="mt-4 block text-[17px] leading-relaxed text-mu" />
+      <div className="grid items-start gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <div className="mb-5 h-1 w-10 bg-p" />
+          <T k="content.sobre.title" as="h2" className="block max-w-3xl text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[3.35rem]" />
+          <T k="content.sobre.text" as="p" multi className="mt-6 block max-w-2xl text-lg leading-relaxed text-mu" />
         </div>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-5 lg:col-span-5">
           {site.content.sobre.stats.map((s, i) => (
-            <div key={i} className="rounded-[var(--r)] border border-bd bg-bg2 p-5 text-center">
-              <T k={`content.sobre.stats.${i}.n`} as="p" className="block text-2xl font-extrabold text-p md:text-3xl" />
-              <T k={`content.sobre.stats.${i}.l`} as="p" className="mt-1 block text-sm text-mu" />
+            <div key={i} className="border-t-2 border-p pt-5">
+              <T k={`content.sobre.stats.${i}.n`} as="p" className="block text-3xl font-extrabold tracking-[-0.05em] text-p md:text-4xl" />
+              <T k={`content.sobre.stats.${i}.l`} as="p" className="mt-3 block text-sm leading-snug text-mu" />
             </div>
           ))}
         </div>
@@ -602,20 +631,22 @@ function Faq() {
   const [open, setOpen] = useState(0);
   return (
     <Wrap id="faq" alt>
-      <Head k="faq" />
-      <Editable panel="content" id="faq" label="Perguntas" className="mx-auto max-w-3xl">
-        <div className="space-y-3">
-          {site.content.faq.items.map((f, i) => (
-            <div key={i} className="rounded-[var(--r)] border border-bd bg-card">
-              <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold">
-                <T k={`content.faq.items.${i}.q`} />
-                <I.ChevronDown size={20} className={`shrink-0 transition ${open === i || edit ? 'rotate-180' : ''}`} />
-              </button>
-              {(open === i || edit) && <T k={`content.faq.items.${i}.a`} as="p" multi className="block px-5 pb-5 leading-relaxed text-mu" />}
-            </div>
-          ))}
-        </div>
-      </Editable>
+      <div className="grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4"><Head k="faq" center={false} /></div>
+        <Editable panel="content" id="faq" label="Perguntas" className="lg:col-span-8">
+          <div className="border-t border-bd">
+            {site.content.faq.items.map((f, i) => (
+              <div key={i} className="border-b border-bd">
+                <button onClick={() => setOpen(open === i ? -1 : i)} className={`flex w-full items-center justify-between gap-5 py-6 text-left text-lg font-bold ${open === i ? 'text-p' : ''}`}>
+                  <span className="flex gap-4"><span className="pt-1 text-[10px] tracking-[0.12em] text-p">0{i + 1}</span><T k={`content.faq.items.${i}.q`} /></span>
+                  <I.ChevronDown size={20} className={`shrink-0 transition ${open === i || edit ? 'rotate-180' : ''}`} />
+                </button>
+                {(open === i || edit) && <T k={`content.faq.items.${i}.a`} as="p" multi className="block max-w-2xl pb-6 pl-9 leading-relaxed text-mu" />}
+              </div>
+            ))}
+          </div>
+        </Editable>
+      </div>
     </Wrap>
   );
 }
@@ -623,12 +654,13 @@ function Faq() {
 function Cta() {
   const { site } = useS();
   return (
-    <section className="px-5 py-16">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[calc(var(--r)*1.5)] bg-p px-8 py-14 text-white md:px-14">
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--a) 55%, transparent), transparent)' }} />
-        <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div><T k="content.cta.title" as="h2" className="block text-2xl font-bold md:text-3xl" /><T k="content.cta.subtitle" as="p" className="mt-2 block text-white/80" /></div>
-          <a href={waLink(site.whatsapp.number || site.contact.whatsapp, site.whatsapp.message)} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-2 rounded-[var(--r)] bg-white px-6 py-3.5 font-bold text-black hover:bg-white/90"><I.MessageCircle size={18} /> Chamar no WhatsApp</a>
+    <section className="bg-bg px-5 py-20 md:py-24">
+      <div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[calc(var(--r)*.85)] bg-p px-7 py-12 text-white md:px-14 md:py-16">
+        <div className="absolute bottom-0 right-0 top-0 hidden w-1/3 border-l border-white/15 lg:block" />
+        <I.Wifi className="absolute -bottom-16 -right-10 h-64 w-64 text-white/10" strokeWidth={1} />
+        <div className="relative grid items-end gap-8 md:grid-cols-12">
+          <div className="md:col-span-8"><p className="mb-5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">Conexão boa começa aqui</p><T k="content.cta.title" as="h2" className="block text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.045em] md:text-[3.4rem]" /><T k="content.cta.subtitle" as="p" className="mt-4 block max-w-xl text-lg text-white/75" /></div>
+          <div className="md:col-span-4 md:flex md:justify-end"><a href={waLink(site.whatsapp.number || site.contact.whatsapp, site.whatsapp.message)} target="_blank" rel="noopener" className="group inline-flex shrink-0 items-center gap-3 rounded-[calc(var(--r)*.6)] bg-white px-6 py-4 font-extrabold text-[#111827] hover:bg-white/90"><I.MessageCircle size={19} /> Chamar no WhatsApp <I.ArrowUpRight size={17} /></a></div>
         </div>
       </div>
     </section>
@@ -647,20 +679,20 @@ function Contact() {
   ];
   return (
     <Wrap id="contato">
-      <Head k="contato" />
-      <Editable panel="content" id="contato" label="Dados de contato">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map(([Ic, l, v, href]) => (
-            <a key={l} href={href} target="_blank" rel="noopener" className="group rounded-[var(--r)] border border-bd bg-card p-6 transition hover:border-p">
-              <Ic className="text-p" />
-              <p className="mt-4 text-sm text-mu">{l}</p>
-              <p className="mt-1 break-words font-semibold">{v}</p>
-            </a>
-          ))}
-        </div>
-        <p className="mt-6 flex items-center justify-center gap-2 text-sm text-mu"><I.Clock size={15} /> {c.hours}</p>
-        <div className="mt-6 text-center"><button onClick={() => setLead({ source: 'contato' })} className="rounded-full border border-bd px-5 py-2.5 text-sm font-semibold hover:bg-bg2">Prefere que a gente ligue? Deixe seu contato</button></div>
-      </Editable>
+      <div className="grid gap-12 lg:grid-cols-12"><div className="lg:col-span-4"><Head k="contato" center={false} /><button onClick={() => setLead({ source: 'contato' })} className="rounded-[calc(var(--r)*.6)] border border-bd px-5 py-3 text-sm font-bold hover:border-p hover:text-p">Prefere que a gente ligue?</button></div>
+        <Editable panel="content" id="contato" label="Dados de contato" className="lg:col-span-8">
+          <div className="grid border-t border-bd sm:grid-cols-2">
+            {items.map(([Ic, l, v, href]) => (
+              <a key={l} href={href} target="_blank" rel="noopener" className="group border-b border-bd py-7 sm:odd:pr-8 sm:even:border-l sm:even:pl-8">
+                <div className="flex items-center justify-between"><Ic size={23} className="text-p" /><I.ArrowUpRight size={18} className="text-mu transition group-hover:text-p" /></div>
+                <p className="mt-7 text-xs font-bold uppercase tracking-[0.12em] text-mu">{l}</p>
+                <p className="mt-2 break-words text-lg font-extrabold">{v}</p>
+              </a>
+            ))}
+          </div>
+          <p className="mt-6 flex items-center gap-2 text-sm text-mu"><I.Clock size={16} className="text-p" /> {c.hours}</p>
+        </Editable>
+      </div>
       {lead && <LeadModal {...lead} onClose={() => setLead(null)} />}
     </Wrap>
   );
@@ -712,11 +744,11 @@ function WhatsFloat() {
 
 function PageTitle({ title, text }) {
   return (
-    <section className={`px-5 pb-12 ${useS().site.header.overlay ? 'pt-36' : 'pt-14'} bg-bg2`}>
-      <div className="mx-auto max-w-7xl">
-        <p className="flex items-center gap-1.5 text-sm text-mu"><A className="hover:text-fg">Início</A><I.ChevronRight size={14} />{title}</p>
-        <h1 className="mt-3 text-[2rem] font-bold tracking-tight md:text-[2.4rem]">{title}</h1>
-        {text && <p className="mt-2 max-w-2xl text-lg text-mu">{text}</p>}
+    <section className={`border-b border-bd px-5 pb-16 ${useS().site.header.overlay ? 'pt-36' : 'pt-16'} bg-bg2`}>
+      <div className="mx-auto max-w-[1280px]">
+        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-mu"><A className="hover:text-fg">Início</A><I.ChevronRight size={14} />{title}</p>
+        <h1 className="mt-6 text-[2.8rem] font-extrabold leading-none tracking-[-0.05em] md:text-[4.2rem]">{title}</h1>
+        {text && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mu">{text}</p>}
       </div>
     </section>
   );
@@ -754,7 +786,7 @@ export default function Site({ site, edit = false, page = '', base, patch, pick,
   return (
     <Ctx.Provider value={value}>
       <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(site.theme.font)}:wght@400;500;600;700;800&display=swap`} />
-      <div style={{ ...themeVars(site.theme), fontFamily: 'var(--font), system-ui, sans-serif' }} className="min-h-screen bg-bg text-fg antialiased [color-scheme:light]">
+      <div style={{ ...themeVars(site.theme, site.layout), fontFamily: 'var(--font), system-ui, sans-serif' }} className={`site-shell site-${site.layout} min-h-screen bg-bg text-fg antialiased [color-scheme:light]`}>
         <Header />
         <main><Body /></main>
         <Footer />
@@ -769,7 +801,7 @@ export function CoverageStandalone({ site, dark }) {
   const value = { site, edit: false, page: '', multi: false, base: '', patch() {}, pick() {}, focus() {}, go() {} };
   return (
     <Ctx.Provider value={value}>
-      <div style={{ ...themeVars(site.theme) }} className="text-fg"><Coverage variant={dark ? 'hero-dark' : 'card'} /></div>
+      <div style={{ ...themeVars(site.theme, site.layout) }} className="text-fg"><Coverage variant={dark ? 'hero-dark' : 'card'} /></div>
     </Ctx.Provider>
   );
 }
