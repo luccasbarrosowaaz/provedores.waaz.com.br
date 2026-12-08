@@ -23,12 +23,13 @@ export function ScaledFrame({ src, width = 1280, height = 800, className = '', t
   );
 }
 
-export function BrowserFrame({ url, children }) {
+export function BrowserFrame({ url, children, dark = false }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-20px_rgba(15,23,42,.35)]">
-      <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-        <span className="ml-3 flex-1 truncate rounded-md bg-white px-3 py-1 text-xs text-slate-500 ring-1 ring-slate-200">{url}</span>
+    <div className={`lp-browser overflow-hidden rounded-[12px] border ${dark ? 'border-[#405064] bg-[#111e2d]' : 'border-[#bac9d4] bg-white'}`}>
+      <div className={`flex items-center gap-3 border-b px-4 py-3 ${dark ? 'border-[#2b3c4e] bg-[#111e2d]' : 'border-[#dce4e9] bg-[#f3f6f8]'}`}>
+        <span className="h-2.5 w-2.5 bg-[#0da2e7]" aria-hidden="true" />
+        <span className={`min-w-0 flex-1 truncate rounded-md border px-3 py-1.5 text-xs ${dark ? 'border-[#33475b] bg-[#0b1421] text-[#a9b8c7]' : 'border-[#d4dfe6] bg-white text-[#637284]'}`}>{url}</span>
+        <span className="lp-mono hidden items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.13em] text-[#0da2e7] sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-[#20ba5a]" /> Site real</span>
       </div>
       {children}
     </div>
@@ -42,17 +43,23 @@ export function HeroPreview() {
   const s = SEEDS[ids[i]];
   return (
     <div className="relative">
-      <BrowserFrame url={`${s.slug}.com.br`}>
+      <BrowserFrame url={`${s.slug}.com.br`} dark>
         <div className="relative">
           {ids.map((id, k) => (
             <div key={id} className={`transition-opacity duration-700 ${k === i ? 'relative opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}>
-              <ScaledFrame src={`/s/${id}`} height={760} title={`Site ${SEEDS[id].brand.name}`} />
+              <ScaledFrame src={`/s/${id}`} height={700} title={`Site ${SEEDS[id].brand.name}`} />
             </div>
           ))}
         </div>
       </BrowserFrame>
-      <div className="mt-4 flex justify-center gap-2">
-        {ids.map((id, k) => <button key={id} aria-label={SEEDS[id].brand.name} onClick={() => setI(k)} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-8 bg-indigo-600' : 'w-3 bg-slate-300'}`} />)}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <span className="lp-mono mr-2 text-[9px] uppercase tracking-[0.14em] text-[#758a9e]">Navegue pelos exemplos</span>
+        {ids.map((id, k) => (
+          <button key={id} aria-label={`Ver exemplo ${SEEDS[id].brand.name}`} aria-pressed={k === i} onClick={() => setI(k)}
+            className={`lp-mono rounded-md border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors ${k === i ? 'border-[#0da2e7] bg-[#0da2e7] text-[#071421]' : 'border-[#33475b] text-[#9aabbc] hover:border-[#0da2e7] hover:text-[#45c1f2]'}`}>
+            {SEEDS[id].brand.name}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -64,42 +71,42 @@ export function LayoutGallery() {
   const L = LAYOUTS.find((l) => l.id === sel);
   const demo = demoOf(sel);
   return (
-    <div className="grid gap-8 lg:grid-cols-[340px_1fr]">
-      <div className="space-y-2.5">
-        {LAYOUTS.map((l) => (
-          <button key={l.id} onClick={() => setSel(l.id)}
-            className={`w-full rounded-2xl border p-4 text-left transition ${sel === l.id ? 'border-indigo-600 bg-white shadow-lg shadow-indigo-600/10 ring-1 ring-indigo-600' : 'border-slate-200 bg-white/60 hover:border-slate-300'}`}>
-            <div className="flex items-center justify-between">
-              <p className="font-semibold">{l.name}</p>
-              <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${l.type === 'onepage' ? 'bg-cyan-50 text-cyan-700' : 'bg-violet-50 text-violet-700'}`}>
+    <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:gap-12">
+      <div className="border-t border-[#cbd6de]">
+        {LAYOUTS.map((l, index) => (
+          <button key={l.id} onClick={() => setSel(l.id)} aria-pressed={sel === l.id}
+            className={`w-full border-b border-l-2 px-4 py-5 text-left transition-colors ${sel === l.id ? 'border-b-[#cbd6de] border-l-[#0da2e7] bg-[#f3f6f8]' : 'border-b-[#cbd6de] border-l-transparent bg-white hover:bg-[#f8fafb]'}`}>
+            <div className="flex items-center justify-between gap-3">
+              <p className="lp-heading flex items-baseline gap-3 text-xl font-semibold"><span className="lp-mono text-[9px] font-medium text-[#7b8b99]">0{index + 1}</span>{l.name}</p>
+              <span className={`lp-mono flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.08em] ${sel === l.id ? 'text-[#087fb6]' : 'text-[#7b8b99]'}`}>
                 {l.type === 'onepage' ? <LayoutTemplate size={12} /> : <Files size={12} />}{l.type === 'onepage' ? 'One page' : 'Multipage'}
               </span>
             </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{l.summary}</p>
+            <p className="mt-2 pl-7 text-sm leading-relaxed text-[#637284]">{l.summary}</p>
           </button>
         ))}
       </div>
-      <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="max-w-xl text-sm text-slate-600">{L.detail}</p>
+      <div className="min-w-0">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-xl text-sm leading-relaxed text-[#637284]">{L.detail}</p>
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-full bg-slate-100 p-1">
+            <div className="inline-flex rounded-[8px] border border-[#cbd6de] bg-[#f3f6f8] p-1">
               {[['desktop', Monitor], ['mobile', Smartphone]].map(([d, Ic]) => (
-                <button key={d} aria-label={d} onClick={() => setDevice(d)} className={`rounded-full p-2 ${device === d ? 'bg-white shadow' : 'text-slate-500'}`}><Ic size={16} /></button>
+                <button key={d} aria-label={`Visualizar no ${d === 'desktop' ? 'computador' : 'celular'}`} aria-pressed={device === d} onClick={() => setDevice(d)} className={`rounded-[5px] p-2 transition-colors ${device === d ? 'bg-[#111b29] text-white' : 'text-[#637284] hover:text-[#087fb6]'}`}><Ic size={16} /></button>
               ))}
             </div>
-            <a href={`/s/${demo.slug}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold hover:bg-slate-50">Abrir <ExternalLink size={14} /></a>
+            <a href={`/s/${demo.slug}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#cbd6de] bg-white px-3.5 py-2 text-sm font-bold text-[#334255] hover:border-[#0da2e7] hover:text-[#087fb6]">Abrir <ExternalLink size={14} /></a>
           </div>
         </div>
         {device === 'desktop' ? (
-          <BrowserFrame url={`${demo.slug}.com.br`}><ScaledFrame key={sel} src={`/s/${demo.slug}`} height={820} title={`Modelo ${L.name}`} /></BrowserFrame>
+          <BrowserFrame url={`${demo.slug}.com.br`}><ScaledFrame key={sel} src={`/s/${demo.slug}`} height={760} title={`Modelo ${L.name}`} /></BrowserFrame>
         ) : (
-          <div className="mx-auto w-[330px] rounded-[2.6rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl">
-            <ScaledFrame key={sel + 'm'} src={`/s/${demo.slug}`} width={390} height={780} className="rounded-[2rem]" title={`Modelo ${L.name} no celular`} />
+          <div className="mx-auto w-[330px] max-w-full rounded-[2.2rem] border-[9px] border-[#111b29] bg-[#111b29] shadow-[8px_8px_0_#c5d4df]">
+            <ScaledFrame key={sel + 'm'} src={`/s/${demo.slug}`} width={390} height={780} className="rounded-[1.6rem]" title={`Modelo ${L.name} no celular`} />
           </div>
         )}
-        <div className="mt-4 flex justify-end">
-          <a href={`/cadastro?modelo=${sel}`} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800">Usar o modelo {L.name} <ArrowRight size={16} /></a>
+        <div className="mt-6 flex justify-end">
+          <a href={`/cadastro?modelo=${sel}`} className="group inline-flex items-center gap-2 rounded-[8px] bg-[#111b29] px-5 py-3 text-sm font-bold text-white hover:bg-[#087fb6]">Usar o modelo {L.name} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></a>
         </div>
       </div>
     </div>
@@ -108,13 +115,15 @@ export function LayoutGallery() {
 
 export function CoverageDemo() {
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur md:p-8">
-      <p className="mb-1 text-sm font-semibold text-cyan-300">Teste agora, é real</p>
-      <p className="mb-5 text-white/70">Demonstração com a cobertura da Vértice Net: alguns bairros de São Paulo e toda Guarulhos. Tente um CEP de lá e outro de fora.</p>
+    <div className="rounded-[12px] border border-[#33475b] bg-[#111e2d] p-5 sm:p-7 md:p-8">
+      <div className="mb-6 flex items-start justify-between gap-4 border-b border-[#33475b] pb-5">
+        <div><p className="lp-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#45c1f2]">Teste agora — é real</p><p className="mt-2 max-w-xl text-sm leading-relaxed text-[#a9b8c7]">Demonstração com a cobertura da Vértice Net: alguns bairros de São Paulo e toda Guarulhos. Tente um CEP de lá e outro de fora.</p></div>
+        <span className="mt-1 hidden h-2.5 w-2.5 shrink-0 bg-[#20ba5a] sm:block" aria-label="Demonstração ativa" />
+      </div>
       <CoverageStandalone site={SEEDS.vertice} dark />
-      <ul className="mt-6 space-y-2 text-sm text-white/70">
+      <ul className="mt-7 grid gap-x-6 gap-y-3 text-sm text-[#a9b8c7] sm:grid-cols-2">
         {['Busca o endereço pelo CEP na hora (ViaCEP)', 'Cruza com as cidades, bairros e faixas de CEP que você cadastrou', 'Mostra só os planos disponíveis naquele endereço', 'Sem cobertura? Vira lista de espera e mapa de expansão no seu CRM'].map((t) => (
-          <li key={t} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-400" />{t}</li>
+          <li key={t} className="flex gap-2.5 leading-relaxed"><Check size={16} className="mt-0.5 shrink-0 text-[#45c1f2]" />{t}</li>
         ))}
       </ul>
     </div>
