@@ -9,16 +9,18 @@ const demoOf = (layoutId) => Object.values(SEEDS).find((s) => s.layout === layou
 // Iframe escalado: mostra o site real do provedor em tamanho reduzido.
 export function ScaledFrame({ src, width = 1280, height = 800, className = '', title = 'Prévia' }) {
   const ref = useRef(null);
-  const [scale, setScale] = useState(0.5);
+  const [scale, setScale] = useState(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / width));
+    const measure = () => setScale(el.clientWidth / width);
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el); return () => ro.disconnect();
   }, [width]);
   return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ height: height * scale }}>
-      <iframe src={src} title={title} loading="lazy" className="absolute left-0 top-0 origin-top-left border-0 bg-white"
-        style={{ width, height, transform: `scale(${scale})` }} />
+    <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ height: height * (scale ?? 0.5) }}>
+      {scale !== null && <iframe src={src} title={title} loading="lazy" className="absolute left-0 top-0 origin-top-left border-0 bg-white"
+        style={{ width, height, transform: `scale(${scale})` }} />}
     </div>
   );
 }
