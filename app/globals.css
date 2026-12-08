@@ -4,7 +4,7 @@
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font, "Plus Jakarta Sans"), system-ui, sans-serif; }
-::selection { background: rgb(99 102 241 / .25); }
+::selection { background: rgb(13 162 231 / .25); }
 
 /* Edição visual */
 .wz-edit { outline: 1.5px dashed transparent; outline-offset: 4px; border-radius: 4px; cursor: text; transition: outline-color .15s, background .15s; }
@@ -26,4 +26,31 @@ body { font-family: var(--font, "Plus Jakarta Sans"), system-ui, sans-serif; }
 /* Painel/LP */
 .scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: #d6d9e3; border-radius: 99px; }
-@media (prefers-reduced-motion: reduce) { .wz-fiber, .wz-pop, .wz-rise, .animate-ping { animation: none !important; } }
+
+/* Identidade da LP: mesma linguagem tipográfica e cromática do waaz.com.br. */
+.lp-root { font-family: "Figtree", system-ui, sans-serif; color: #1f242e; }
+.lp-heading { font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; }
+.lp-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.lp-outline-word { color: transparent; font-family: "Bricolage Grotesque", sans-serif; font-size: 12rem; font-weight: 700; line-height: .8; letter-spacing: -.08em; -webkit-text-stroke: 1px rgb(69 193 242 / .11); }
+.lp-nav-link { position: relative; padding-block: 8px; transition: color .18s; }
+.lp-nav-link::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 1px; height: 2px; background: #0da2e7; transition: right .2s ease; }
+.lp-nav-link:hover { color: #087fb6; }
+.lp-nav-link:hover::after { right: 0; }
+.lp-button { transition: background-color .18s, border-color .18s, color .18s, transform .18s; }
+.lp-button:hover { transform: translateY(-2px); }
+.lp-browser { box-shadow: 8px 8px 0 rgb(13 162 231 / .17); }
+.lp-feature { transition: background-color .18s, padding-inline .18s; }
+.lp-feature:hover { background: rgb(255 255 255 / .75); padding-inline: 12px; }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq[open] summary { color: #087fb6; }
+.lp-root a:focus-visible, .lp-root button:focus-visible, .lp-root summary:focus-visible { outline: 3px solid #45c1f2; outline-offset: 4px; }
+
+@media (max-width: 640px) {
+  .lp-browser { box-shadow: 5px 5px 0 rgb(13 162 231 / .17); }
+  .lp-feature:hover { padding-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wz-fiber, .wz-pop, .wz-rise, .animate-ping { animation: none !important; }
+  .lp-button, .lp-nav-link::after, .lp-feature { transition: none !important; }
+}
