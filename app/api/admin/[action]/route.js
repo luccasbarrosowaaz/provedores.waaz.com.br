@@ -1,5 +1,5 @@
 import {cookies} from 'next/headers';
-import {findProviders} from '@/lib/admin/catalog';
+import {findProviders,catalogPhone} from '@/lib/admin/catalog';
 const db='https://cxgotngskrcnxbhyhqah.supabase.co/rest/v1/rpc/',key='sb_publishable_Fjiooshj4Jw4qTsqL9s1hg_nllpLc1n';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 async function rpc(name,body){const r=await fetch(db+name,{method:'POST',cache:'no-store',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){let data=await r.json().catch(()=>({}));throw Object.assign(Error(data.code==='42501'?'Entre novamente.':'Falha ao consultar a base.'),{status:data.code==='42501'?401:502})}return r.json()}
@@ -13,6 +13,21 @@ export async function POST(req,ctx){try{
  if(action==='logout'){await op('logout');jar.set('pvd_admin','',{path:'/api/admin',maxAge:0});return reply({ok:true})}
  if(action==='list')return reply({items:await op('list')});
  if(action==='search')return reply(await findProviders(String(b.uf),String(b.city),b.page));
+ if(action==='contact'){
+  const cnpj=String(b.cnpj);
+  if(!/^\d{14}$/.test(cnpj))return reply({error:'CNPJ inválido.'},400);
+  for(const url of ['https://publica.cnpj.ws/cnpj/','https://brasilapi.com.br/api/cnpj/v1/']){
+   try{
+    const r=await fetch(url+cnpj,{signal:AbortSignal.timeout(4500),next:{revalidate:86400}});
+    if(!r.ok)continue;
+    const data=await r.json(),est=data.estabelecimento;
+    const email=String(est?.email||data.email||'').trim().toLowerCase();
+    const phone=catalogPhone(cnpj)||(est?.telefone1?(est.ddd1||'')+est.telefone1:data.ddd_telefone_1)||'';
+    if(email||phone)return reply({email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:'',phone});
+   }catch{}
+  }
+  return reply({phone:catalogPhone(cnpj),email:''});
+ }
  if(action==='save'){await op('save',b.item);return reply({ok:true})}
  const token=process.env.INSTANTLY_API_KEY||b.apiKey;
  if(action==='campaigns'){let items=[],cursor;do{const p=await instantly('campaigns?limit=100'+(cursor?'&starting_after='+encodeURIComponent(cursor):''),token);items.push(...(p.items||[]).map(x=>({id:x.id,name:x.name})));cursor=p.next_starting_after}while(cursor&&items.length<5000);return reply({items})}
