@@ -28,7 +28,7 @@ export async function POST(req,ctx){try{
   }
   return reply({phone:catalogPhone(cnpj),email:''});
  }
- if(action==='save'){await op('save',b.item);return reply({ok:true})}
+ if(['lists','save','remove','createList'].includes(action))return reply(await rpc('pvd_admin_lists',{ticket,action,item:b.item||{}}));
  const token=process.env.INSTANTLY_API_KEY||b.apiKey;
  if(action==='campaigns'){let items=[],cursor;do{const p=await instantly('campaigns?limit=100'+(cursor?'&starting_after='+encodeURIComponent(cursor):''),token);items.push(...(p.items||[]).map(x=>({id:x.id,name:x.name})));cursor=p.next_starting_after}while(cursor&&items.length<5000);return reply({items})}
  if(action==='sync'){const p=await op('get',{cnpj:b.cnpj});if(!p||!/^\S+@\S+\.\S+$/.test(p.email)||!/^[-a-f0-9]{36}$/i.test(b.campaign||''))throw Error('Preencha um e-mail comercial válido e selecione a campanha.');if(p.campaign===b.campaign&&p.remote_id)return reply({ok:true});const lead=await instantly('leads',token,{email:p.email,company_name:p.company,campaign:b.campaign,skip_if_in_campaign:true});if(!lead.id)throw Error('A Instantly não confirmou a inclusão.');await op('synced',{cnpj:p.cnpj,campaign:b.campaign,remote_id:lead.id});return reply({ok:true})}
